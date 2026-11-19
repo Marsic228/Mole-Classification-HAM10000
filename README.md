@@ -12,7 +12,7 @@ Diploma research project for seven-class classification of dermatoscopic skin-le
 - **Primary metric:** macro F1. Also report accuracy, per-class precision/recall/F1, confusion matrices and fold variability.
 - **Test policy:** the old exposed test split is historical evidence only; do not use it to select models or claim independent final validation.
 
-### Development results (as of 5 November 2026)
+### Development results (D26 documentation update: 19 November 2026)
 
 | System | Metric type | Macro F1 | Accuracy |
 |---|---|---:|---:|
@@ -36,13 +36,13 @@ The following is the agreed **execution order**, not a claim that later methods 
 |---|---|---|
 | **1. Reproducibility audit** | Freeze folds, environments, model/preprocessing details and evaluation | **Checkpoint-replay milestone reached:** 15/15 saved fold checkpoints reproduced metrics within the declared 0.003 tolerance. End-to-end retraining, a clean-machine rebuild and external validation remain unverified. |
 | **2. Long-tail methods** | Natural CE, Balanced Softmax, LDAM | **Initial comparisons complete.** CE remains the control. Balanced Softmax and LDAM were rejected as replacements under their tested configurations. See D19–D21 in the experiment history. |
-| **3. ROI / segmentation** | Test lesion-centered preprocessing | **Reference and automatic ROI evaluated (D22–D25):** SmallUNet Dice 0.913393 ± 0.003422; predicted ROI macro F1 0.742623 ± 0.027058 versus reference ROI 0.751194 ± 0.017390. LCC filtering rejected as default. Inference cost, confidence and external validation remain unresolved. |
+| **3. ROI / segmentation** | Test lesion-centered preprocessing | **Reference and automatic ROI evaluated (D22–D26):** SmallUNet Dice 0.913393 ± 0.003422; D23 predicted ROI macro F1 0.742623 ± 0.027058 versus reference ROI 0.751194 ± 0.017390. LCC filtering and D26 random 10–20% training-margin jitter rejected as improvements under their tested configurations. Inference cost, confidence and external validation remain unresolved. |
 | **4. Supervised Contrastive Learning** | Test improvements in learned representations | **Planned.** Account for positive pairs and RTX 2060 6-GB / batch-8 limits. |
 | **5. Systematic experiment analysis** | Compare comparable experiments, errors and complementarity | **Planned synthesis.** Gather per-fold, per-class and matched-ID OOF evidence throughout earlier stages; do the comprehensive analysis before final selection. Do not mix pooled OOF macro F1 with five-fold means. |
 | **6. Final ensemble selection** | Choose a defensible standalone or ensemble model | **Planned.** ConvNeXt v17 + PanDerm partial4, 50/50, has development-only pooled matched OOF macro F1 **0.7621**; it is a candidate, not an independently validated final model. Consider error diversity, minority classes and inference cost. |
 | **7. Independent evaluation and application** | Assess generalization and build a research prototype | **Planned.** Seek non-overlapping external data, study domain shift, calibration and unsupported/OOD inputs. No clinical diagnosis claim. |
 
-**Current decision:** retain the original predicted-mask preprocessing; reject largest-connected-component (LCC) filtering as default. Preserve the natural-CE control, D22 ROI development candidate, historical v17 standalone reference and existing ensemble-candidate status. **Next untested hypothesis:** training ConvNeXt with controlled crop-scale and crop-position variation might improve robustness to predicted-mask inputs. This is neither an approved training experiment nor a demonstrated improvement. See [D23–D25 in the canonical history](docs/research/Diploma_Experiment_History.md#d23-automatic-smallunet-to-roi-to-convnext--local-evidence-verified).
+**Current decision:** retain the original predicted-mask preprocessing; reject largest-connected-component (LCC) filtering as default and random 10–20% training-margin jitter as an improvement over D26’s JPEG-matched fixed15 control. Preserve the natural-CE control, D22 ROI development candidate, historical v17 standalone reference and existing ensemble-candidate status. D26 tests margin variation only; crop-position variation remains untested. No additional training is authorized by this documentation update. See [D26 in the canonical history](docs/research/Diploma_Experiment_History.md#d26-roi-training-margin-jitter--local-evidence-verified--rejected-as-improvement).
 
 ## Stage 3 — Mask-assisted ROI feasibility (24 October 2026)
 
@@ -78,9 +78,24 @@ The same fold-specific reference-ROI-trained ConvNeXt checkpoints were evaluated
 
 **Geometry evidence:** Fold 5 had 44 classification regressions; 36 involved ROI→ROI crops and all 36 retained the reference-mask foreground pixels. Among reference-correct ROI→ROI cases, regression frequency was 22/282 for absolute crop-area differences ≥5 percentage points of original image area, versus 14/732 below that post-hoc threshold. Geometry differences are associated with errors. Changes in lesion scale, position and surrounding context are plausible explanations; causation is not established and foreground retention does not guarantee preservation of all useful information.
 
-**Decision and limits:** LCC filtering does not consistently improve classification and is rejected as default preprocessing. These are development-fold, selected-checkpoint results; detailed geometry diagnostics concentrate on Fold 5 and LCC was investigated post hoc. Dice measures agreement with available reference masks, not independent clinical ground truth. Inference cost and classifier confidence were not measured; no external or clinical validation is established. The crop-robustness hypothesis above remains untested and requires a leakage-safe design before any separately approved training.
+**Decision and limits:** LCC filtering does not consistently improve classification and is rejected as default preprocessing. These are development-fold, selected-checkpoint results; detailed geometry diagnostics concentrate on Fold 5 and LCC was investigated post hoc. Dice measures agreement with available reference masks, not independent clinical ground truth. Inference cost and classifier confidence were not measured; no external or clinical validation is established. The later D26 experiment below tests training-margin jitter only; it does not establish a benefit from crop-position variation or other geometry interventions.
 
 Evidence: [verified five-fold JSON](reports/segmentation/automatic_roi_5fold_summary.json), [segmentation evidence guide](reports/segmentation/README.md), [artifact fingerprints](reports/segmentation/phase1_artifact_manifest.json), and [canonical experiment history](docs/research/Diploma_Experiment_History.md#d23-automatic-smallunet-to-roi-to-convnext--local-evidence-verified). Phase 1 recalculated saved evidence without neural-network inference or retraining.
+
+## Stage 3 — ROI training margin jitter (D26)
+
+D26 compares a dedicated JPEG-matched fixed 15% training-margin control with a margin sampled uniformly from 10% to 20% on each training access. Both arms use reference masks, the same JPEG round trip, seed 123 and five frozen lesion-safe folds. Validation and predicted-mask evaluation keep their fixed 15% crop margin; predicted inputs reuse the existing D23 exports.
+
+| D26 training arm | Reference ROI fold-mean macro F1 ± sample SD | Predicted ROI fold-mean macro F1 ± sample SD | Predicted ROI pooled OOF macro F1 |
+|---|---:|---:|---:|
+| JPEG-matched fixed15 | 0.751194 ± 0.017390 | 0.742623 ± 0.027058 | 0.743661 |
+| jitter10to20 | 0.753818 ± 0.015624 | 0.735773 ± 0.016877 | 0.737184 |
+
+**Conclusion:** random 10–20% margin jitter did not improve predicted-mask performance: jitter minus fixed is **−0.006849** in fold-mean macro F1 and **−0.006477** in pooled OOF macro F1. This is selected-checkpoint development evaluation, not independent clinical validation.
+
+**Control identity:** D22 uses `convnext_tiny_natural_ce_roi_margin15_seed123`; D26 uses `convnext_tiny_roi_jpeg_fixed15_seed123` against `convnext_tiny_roi_jpeg_jitter10to20_seed123`. Matching reported scores do not make these artifact identities interchangeable. Use the D26 fold reports’ checkpoint paths and SHA256 fingerprints.
+
+Source, per-fold results, checkpoint identities and publication boundaries: [D26 archive note](reports/roi_margin_robust/D26_PUBLICATION.md). D26’s source and all numerical evidence are preserved; publication preparation performed no training or model inference.
 
 ## Project structure
 
@@ -260,6 +275,9 @@ The intended application is a **research prototype**, not a medical diagnostic d
 - `experiments/convnext/convnext_tiny_cv_train_roi_margin15.py` — completed mask-assisted ROI experiment (canonical mean macro F1: 0.7512 ± 0.0174).
 - `preprocessing/roi_crop.py` and `preprocessing/preview_roi.py` — conservative mask-based cropping and visual/quality preview.
 - `evaluation/roi_fold_check.py` — independently replay ROI fold checkpoints and build the paired CE–ROI five-fold summary.
+- `experiments/convnext/convnext_tiny_cv_train_roi_robust.py` and `core/cross_validation_dataset.py::RandomMarginROIDataset` — completed D26 fixed15 versus jitter10to20 training source.
+- `evaluation/compare_roi_margin_robust.py` — D26 paired reference/predicted ROI evaluation; requires `--fold 1..5`.
+- `evaluation/visual_inspect_roi_margin_fold1.py` — local-only inspection sheets; generated PNGs are excluded from publication.
 - `core/canonical_cv.py` and `splits/` — frozen lesion-safe folds for new experiments.
 - `experiments/panderm/` and `experiments/metadata/` — model research scripts.
 - `evaluation/` — independent evaluation, OOF aggregation and CV audit.

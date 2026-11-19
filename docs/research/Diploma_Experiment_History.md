@@ -2,7 +2,7 @@
 
 **Canonical experiment archive**  
 **Reconstructed:** 2026-10-07; **evidence reconciliation + local static and preflight audits:** 2026-10-14 (GitHub `4088b9d`; bulk audit 16:50:35Z; reproducibility preflight 17:14:34Z)  
-**Most recent experiment entries:** 2026-11-05 local evidence reconciliation (automatic ROI D23, Fold 5 geometry D24, LCC rejection D25). Historical entries retain their original evidence labels and dates.
+**Most recent experiment entry:** D26, reviewed for publication on 2026-11-19 (JPEG-matched fixed15 versus uniform 10–20% training-margin jitter; no predicted-mask improvement). D23–D25 retain their 2026-11-05 evidence reconciliation, and historical entries retain their original labels and dates. Documentation review dates do not authenticate training execution dates.
 **Repository:** `Marsic228/Mole-Classification-HAM10000`
 
 ## Quick navigation
@@ -10,6 +10,7 @@
 - [D23: automatic SmallUNet → ROI → ConvNeXt evaluation](#d23-automatic-smallunet-to-roi-to-convnext--local-evidence-verified)
 - [D24: Fold 5 geometry association](#d24-fold-5-crop-geometry--exploratory-diagnostic)
 - [D25: largest-component filtering rejected as default](#d25-largest-connected-component-filtering--rejected-as-default)
+- [D26: JPEG-matched training-margin jitter did not improve predicted-mask F1](#d26-roi-training-margin-jitter--local-evidence-verified--rejected-as-improvement)
 
 These links point to entries in this registry; they do not duplicate model status or metrics. For current decisions, check dated revisions and later supplements in the linked sections.
 
@@ -1139,7 +1140,40 @@ Mean per-class independent v18 F1 (computed from rounded fold values): `akiec .6
 
 **Next untested hypothesis:** training ConvNeXt with controlled crop-scale and crop-position variation might improve robustness to predicted-mask inputs. This has not been tested, is not an approved training experiment, and has no demonstrated benefit. Any future design must prevent held-out-lesion leakage when producing predicted training crops.
 
+**2026-11-19 status update:** the preceding statement describes the 2026-11-05 evidence boundary. D26 below subsequently tested the narrower uniform 10–20% training-margin hypothesis and found no improvement over its JPEG-matched fixed15 control. Crop-position variation and other geometry interventions remain untested; no further training is authorized by this update.
+
 **2026-11-05 execution update:** automatic ROI evaluation and the LCC investigation are complete within their development scope. This supersedes pending automatic-segmentation/LCC next-action statements in earlier dated records. Preserve D22, natural CE, the historical v17 standalone reference, rejected long-tail results and existing ensemble-candidate status. Stage 3 retains unresolved inference-cost, confidence, provenance and independent-validation questions. Phase 1 performed documentation and evidence preservation only; no models were evaluated or retrained and no Git inclusion decision was executed.
+
+## D26. ROI training margin jitter — LOCAL EVIDENCE VERIFIED / REJECTED AS IMPROVEMENT
+
+**Publication review date:** 2026-11-19. The experiment is completed locally; this review does not authenticate its training execution dates or establish GitHub publication. Evidence consists of the five existing `reports/roi_margin_robust/roi_jpeg_fixed_vs_jitter_foldN.json` reports and corresponding CSVs, plus both arms’ five best summaries and training histories. All numerical evidence and selected-checkpoint identities remain unchanged.
+
+**Question and control identity:** does sampling a training ROI margin uniformly from 10% to 20% improve performance on predicted-mask inputs compared with a fixed 15% training margin? D26 uses the dedicated `convnext_tiny_roi_jpeg_fixed15_seed123` control against `convnext_tiny_roi_jpeg_jitter10to20_seed123`. The earlier D22 family is `convnext_tiny_natural_ce_roi_margin15_seed123`. Matching D22/D23 and D26 fixed15 scores do not make their run/checkpoint identities interchangeable; D26’s JSON reports preserve its own checkpoint paths and SHA256 fingerprints.
+
+**Controlled protocol:** seed 123; 8,530 development images and 6,349 lesions in the frozen five-fold assignment; class order `akiec,bcc,bkl,df,mel,nv,vasc`; zero train/validation lesion overlap. Both arms use original training images and reference masks, the unchanged crop/fallback function, 224×224 resizing and the same in-memory JPEG round trip before the ConvNeXt weights transform. `RandomMarginROIDataset` samples on every access; fixed mode still calls `random.uniform(0.15, 0.15)`. Both arms validate on the existing fixed-15% reference ROI JPEGs and evaluate with the existing D23 predicted-mask exports, also at a fixed 15% crop margin. This experiment changes training-margin variation; it does not retrain segmentation or train on predicted-mask crops.
+
+ConvNeXt-Tiny retains the final five feature modules and classifier as trainable; natural sampling, batch 8, CE, CutMix p=0.5 / alpha=1, EMA 0.999, Adam lr=1e-4, first-epoch 0.1×→1× warmup, cosine schedule to 1e-6, maximum 15 epochs and patience 4 remain as in the source. Select the earliest strictly improving best EMA checkpoint by reference-validation macro F1, not predicted-mask F1.
+
+| Fold | Validation images | Fixed15 predicted macro F1 | Jitter predicted macro F1 | Jitter minus fixed |
+|---:|---:|---:|---:|---:|
+| 1 | 1707 | 0.788229 | 0.759159 | -0.029071 |
+| 2 | 1706 | 0.724227 | 0.734152 | +0.009925 |
+| 3 | 1706 | 0.742961 | 0.745278 | +0.002318 |
+| 4 | 1705 | 0.736932 | 0.717840 | -0.019091 |
+| 5 | 1706 | 0.720765 | 0.722437 | +0.001672 |
+
+| Arm and evaluation input | Fold-mean macro F1 ± sample SD | Separate pooled OOF macro F1 |
+|---|---:|---:|
+| fixed15, reference ROI | 0.751194 ± 0.017390 | 0.752872 |
+| fixed15, predicted ROI | 0.742623 ± 0.027058 | 0.743661 |
+| jitter10to20, reference ROI | 0.753818 ± 0.015624 | 0.754501 |
+| jitter10to20, predicted ROI | 0.735773 ± 0.016877 | 0.737184 |
+
+**Decision:** random 10–20% training-margin jitter did not improve predicted-mask performance. The paired fold-mean jitter-minus-fixed difference is **−0.006849**; the separately computed pooled OOF difference is **−0.006477**. Although jitter improved 3/5 individual folds, its average predicted-mask performance was lower. Reject this tested jitter configuration as an improvement and retain the fixed15 control for this comparison; do not revise D22, natural CE, the historical v17 reference, LCC rejection or ensemble-candidate status.
+
+**Verification and limits:** saved CSVs match the actual frozen validation image IDs, diagnoses and lesions; pooled OOF contains 8,530 unique images. Saved metrics reconcile with predictions, best summaries with histories, and all ten selected checkpoint files with their reported SHA256 fingerprints. Publication checks performed no training or inference. These are selected-checkpoint development results, not independent clinical validation. The single training seed, incomplete mask provenance, unavailable per-run environment/source snapshot in the selected evidence, unmeasured inference cost/confidence and absence of external validation limit interpretation. The negative result does not test arbitrary margin ranges, crop-position jitter or other geometry interventions.
+
+**Source and archive:** `experiments/convnext/convnext_tiny_cv_train_roi_robust.py`, `core/cross_validation_dataset.py::RandomMarginROIDataset`, `evaluation/compare_roi_margin_robust.py`, and local visual-inspection source `evaluation/visual_inspect_roi_margin_fold1.py`. The [D26 publication note](../../reports/roi_margin_robust/D26_PUBLICATION.md) lists all numerical artifacts, selected epochs/fingerprints and the proposed publication selection. Images, masks, checkpoints, generated inspection PNGs, environments and private verification bundles remain local. Expanded documentation/index staging awaits approval; no commit or push has been performed.
 
 ---
 

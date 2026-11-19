@@ -4,7 +4,7 @@ This folder keeps the diploma experiment history together with its primary audit
 
 | Document | What it contains |
 |---|---|
-| [Diploma Experiment History](Diploma_Experiment_History.md) | Chronological experiment decisions, results, methodology, and unresolved limitations; **D22 preserves the reference-mask ROI experiment; D23–D25 record automatic ROI, geometry diagnostics and LCC rejection (5 November 2026)** |
+| [Diploma Experiment History](Diploma_Experiment_History.md) | Chronological experiment decisions, results, methodology, and unresolved limitations; **D22 preserves the reference-mask ROI experiment; D23–D25 record automatic ROI, geometry diagnostics and LCC rejection; D26 records the separate JPEG-matched training-margin comparison** |
 | [Source Provenance](SOURCE_PROVENANCE.md) | Authentic tracked sources versus candidate editor-history snapshots, fold IDs, environments, and evidence status |
 | [Checkpoint Replay Verification](Checkpoint_Replay_Verification_2026-10-14.md) | Fold-by-fold 15/15 historical inference replay results, tolerance and known differences |
 | [Checkpoint SHA-256 Manifest](Checkpoint_Replay_Checkpoint_Manifest_2026-10-14.csv) | Fingerprints of the 15 historical reloaded checkpoints |
@@ -13,7 +13,14 @@ This folder keeps the diploma experiment history together with its primary audit
 
 **Stage 3 result (2026-10-24):** The mask-assisted ROI + natural-sampling CE experiment obtained **0.7512 ± 0.0174** five-fold development macro F1, versus **0.7386 ± 0.0178** for the paired full-image CE control; paired mean gain **+0.01255 ± 0.00888**. All **5/5** ROI selected checkpoints passed independent inference replay. Full results: [ROI-versus-CE summary](../../reports/convnext_tiny_natural_ce_roi_margin15_seed123_vs_natural_ce_5fold_summary.json) and [experiment D22](Diploma_Experiment_History.md). This D22 comparison used precomputed reference masks. Automatic predicted-mask ROI was subsequently evaluated in D23; deployment and independent generalization remain unvalidated.
 
-**Automatic ROI update (2026-11-05):** SmallUNet Dice **0.913393 ± 0.003422**; reference ROI macro F1 **0.751194 ± 0.017390**, predicted ROI **0.742623 ± 0.027058**, paired predicted-minus-reference **−0.008571 ± 0.015487** (five-fold means ± sample SD). Predicted cropping coverage is **6,103/8,530 (71.5%)**. Fold 5 geometry differences are associated with regressions; the post-hoc LCC comparison gives **+0.000752 ± 0.008047**, improving 2/5 folds, and is **rejected as default preprocessing**. Crop-scale/position variation in classifier training remains an untested hypothesis, not an approved training experiment.
+**Automatic ROI update (2026-11-05):** SmallUNet Dice **0.913393 ± 0.003422**; reference ROI macro F1 **0.751194 ± 0.017390**, predicted ROI **0.742623 ± 0.027058**, paired predicted-minus-reference **−0.008571 ± 0.015487** (five-fold means ± sample SD). Predicted cropping coverage is **6,103/8,530 (71.5%)**. Fold 5 geometry differences are associated with regressions; the post-hoc LCC comparison gives **+0.000752 ± 0.008047**, improving 2/5 folds, and is **rejected as default preprocessing**. D26 subsequently tested random training-margin variation without improving predicted-mask performance; crop-position variation remains untested.
+
+**D26 update (documentation review: 2026-11-19):** Uniform 10–20% training-margin jitter did not improve predicted-mask performance compared with the dedicated JPEG-matched fixed15 control. Predicted ROI fold-mean macro F1 ± sample SD is **0.742623 ± 0.027058 fixed / 0.735773 ± 0.016877 jitter**, with paired mean change **−0.006849**. Separately, pooled development OOF macro F1 is **0.743661 fixed / 0.737184 jitter**. Both arms use five frozen lesion-safe folds and fixed-15% evaluation crops. This is development evaluation, not independent clinical validation; training execution dates are not authenticated by this review.
+
+D22’s `convnext_tiny_natural_ce_roi_margin15_seed123` and D26’s `convnext_tiny_roi_jpeg_fixed15_seed123` have separate run identities. D26 compares the latter against `convnext_tiny_roi_jpeg_jitter10to20_seed123`; use its own checkpoint paths and SHA256 fingerprints even where displayed scores coincide.
+
+- [Canonical D26 record](Diploma_Experiment_History.md#d26-roi-training-margin-jitter--local-evidence-verified--rejected-as-improvement)
+- [D26 per-fold results, selected-checkpoint identities and publication note](../../reports/roi_margin_robust/D26_PUBLICATION.md)
 
 - [Canonical D23–D25 records](Diploma_Experiment_History.md#d23-automatic-smallunet-to-roi-to-convnext--local-evidence-verified)
 - [Compact segmentation evidence guide](../../reports/segmentation/README.md)
@@ -43,5 +50,5 @@ Outputs of the historical replay commands go to `local_audit/replays/`. Do **not
 - Raw source snapshots under `archive/recovered_sources/` are **historical candidate originals**. They retain old imports and should not be executed directly.
 - The historical ~0.9323 ensemble report explicitly failed its reference checks. Use the corrected 0.762088 pooled **development OOF** score when discussing the ensemble.
 - The v11 CutMix disagreements remain open; documentation is not a substitute for rerunning the original evaluation.
-- D22 reference-mask and D23 predicted-mask ROI are distinct development comparisons. Automatic-input effects have been measured, but inference cost, classifier confidence, independent external performance and clinical validity remain unestablished. Reference-mask provenance remains incomplete.
-- Phase 1 recalculated saved evidence without neural-network inference or retraining. The tracked-only reports index was intentionally not regenerated; new local evidence is linked above.
+- D22 reference-mask, D23 predicted-mask ROI and D26 JPEG-matched margin training are distinct development comparisons. Automatic-input effects have been measured, but inference cost, classifier confidence, independent external performance and clinical validity remain unestablished. Reference-mask provenance remains incomplete.
+- Phase 1 and D26 publication checks used saved evidence without neural-network inference or retraining. Regeneration of the tracked-only reports index for the expanded D26 publication list awaits explicit approval; its generator remains unchanged.

@@ -1,5 +1,11 @@
 from pathlib import Path
 
+import random
+import pandas as pd
+
+from preprocessing.roi_crop import crop_lesion_with_margin
+
+
 from PIL import Image
 from torch.utils.data import Dataset
 from io import BytesIO
@@ -154,3 +160,88 @@ class SegmentationDataset(Dataset):
         )
 
         return image_tensor, mask_tensor, image_id
+
+
+class RandomMarginROIDataset(CrossValidationDataset):
+    def __init__(self, metadata, transform, margins=(0.10, 0.20)):
+        super().__init__(
+            metadata,
+            "data/processed_roi_margin15_v1",
+            transform=transform,
+        )
+
+        if not 0 <= margins[0] <= margins[1]:
+            raise ValueError("Invalid margin range")
+
+        self.margins = margins
+
+        mapping = pd.read_csv("Masks_to_IsicId_mapping.csv")
+        if (
+            mapping["ISIC_ID"].duplicated().any()
+            or mapping[["ISIC_ID", "Filename"]].isna().any().any()
+        ):
+            raise ValueError("Invalid mask mapping")
+
+        self.mask_names = dict(
+            zip(mapping["ISIC_ID"], mapping["Filename"])
+        )
+
+        with ZipFile("Masks.zip") as archive:
+            names = [
+                name for name in archive.namelist()
+                if name.lower().endswith(".png")
+            ]
+            basenames = [Path(name).name for name in names]
+            if len(set(basenames)) != len(basenames):
+                raise ValueError("Duplicate mask filenames")
+
+            self.mask_files = dict(zip(basenames, names))
+
+        missing = [
+            image_id for image_id in self.metadata["image_id"]
+            if image_id not in self.mask_names
+            or Path(self.mask_names[image_id]).name
+            not in self.mask_files
+        ]
+        if missing:
+            raise ValueError(f"Missing masks: {len(missing)}")
+
+    def __getitem__(self, index):
+        row = self.metadata.iloc[index]
+        image_id = row["image_id"]
+
+        with Image.open(
+            Path("data/images") / f"{image_id}.jpg"
+        ) as source:
+            image = source.convert("RGB")
+
+        mask_name = Path(self.mask_names[image_id]).name
+
+        with ZipFile("Masks.zip") as archive:
+            data = archive.read(self.mask_files[mask_name])
+
+        with Image.open(BytesIO(data)) as source:
+            mask = source.convert("L")
+
+        margin = random.uniform(*self.margins)
+
+        cropped, status = crop_lesion_with_margin(
+            image, mask, margin=margin
+        )
+
+
+        cropped = cropped.resize((224, 224))
+
+        # Match the historical D22 JPEG preprocessing.
+        with BytesIO() as buffer:
+            cropped.save(buffer, format="JPEG")
+            buffer.seek(0)
+
+            with Image.open(buffer) as source:
+                cropped = source.convert("RGB")
+
+        if self.transform is not None:
+            cropped = self.transform(cropped)
+
+
+        return cropped, self.samples[index][1]
