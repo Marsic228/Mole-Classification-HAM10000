@@ -2,7 +2,7 @@
 
 **Canonical experiment archive**  
 **Reconstructed:** 2026-10-07; **evidence reconciliation + local static and preflight audits:** 2026-10-14 (GitHub `4088b9d`; bulk audit 16:50:35Z; reproducibility preflight 17:14:34Z)  
-**Most recent experiment entry:** D26, reviewed for publication on 2026-11-19 (JPEG-matched fixed15 versus uniform 10–20% training-margin jitter; no predicted-mask improvement). D23–D25 retain their 2026-11-05 evidence reconciliation, and historical entries retain their original labels and dates. Documentation review dates do not authenticate training execution dates.
+**Most recent experiment entry:** D27, independently checked for publication preparation on 2026-11-25 (five-fold reference-ROI geometry sensitivity; no alternative crop rule accepted). D26 retains its 2026-11-19 review, D23–D25 their 2026-11-05 reconciliation, and historical entries their original labels and dates. Documentation review dates do not authenticate training execution dates.
 **Repository:** `Marsic228/Mole-Classification-HAM10000`
 
 ## Quick navigation
@@ -11,6 +11,7 @@
 - [D24: Fold 5 geometry association](#d24-fold-5-crop-geometry--exploratory-diagnostic)
 - [D25: largest-component filtering rejected as default](#d25-largest-connected-component-filtering--rejected-as-default)
 - [D26: JPEG-matched training-margin jitter did not improve predicted-mask F1](#d26-roi-training-margin-jitter--local-evidence-verified--rejected-as-improvement)
+- [D27: controlled reference-ROI geometry sensitivity and logit margins](#d27-reference-roi-geometry-sensitivity--local-evidence-verified--exploratory)
 
 These links point to entries in this registry; they do not duplicate model status or metrics. For current decisions, check dated revisions and later supplements in the linked sections.
 
@@ -1174,6 +1175,106 @@ ConvNeXt-Tiny retains the final five feature modules and classifier as trainable
 **Verification and limits:** saved CSVs match the actual frozen validation image IDs, diagnoses and lesions; pooled OOF contains 8,530 unique images. Saved metrics reconcile with predictions, best summaries with histories, and all ten selected checkpoint files with their reported SHA256 fingerprints. Publication checks performed no training or inference. These are selected-checkpoint development results, not independent clinical validation. The single training seed, incomplete mask provenance, unavailable per-run environment/source snapshot in the selected evidence, unmeasured inference cost/confidence and absence of external validation limit interpretation. The negative result does not test arbitrary margin ranges, crop-position jitter or other geometry interventions.
 
 **Source and archive:** `experiments/convnext/convnext_tiny_cv_train_roi_robust.py`, `core/cross_validation_dataset.py::RandomMarginROIDataset`, `evaluation/compare_roi_margin_robust.py`, and local visual-inspection source `evaluation/visual_inspect_roi_margin_fold1.py`. The [D26 publication note](../../reports/roi_margin_robust/D26_PUBLICATION.md) lists all numerical artifacts, selected epochs/fingerprints and the proposed publication selection. Images, masks, checkpoints, generated inspection PNGs, environments and private verification bundles remain local. Expanded documentation/index staging awaits approval; no commit or push has been performed.
+
+---
+
+## D27. Reference-ROI geometry sensitivity — LOCAL EVIDENCE VERIFIED / EXPLORATORY
+
+**Verification date:** 2026-11-25. This review independently recalculates the existing five-fold numerical evidence, checks local inputs and source, and prepares publication. It performs no training, classifier inference or U-Net inference. Saved replay reports document the earlier inference; checking their predictions against historical image-ID-matched CSVs is distinct from a new model replay. The numerical artifacts are unchanged and remain pending staging approval.
+
+**Motivation and hypothesis:** D24 associated crop-geometry differences with classification regressions despite retention of reference-mask foreground; D26 subsequently rejected uniform 10–20% training-margin jitter as an improvement. D27 asks whether controlled position or scale changes to a reference ROI can change a frozen ConvNeXt prediction while retaining every reference-mask foreground pixel, and whether instability is associated with a small baseline classification margin. It diagnoses sensitivity; it does not test a new trained model or reproduce actual segmentation errors. The earlier statements that crop-position variation was untested describe the evidence available before D27.
+
+**Fixed protocol and artifact identity:** use the five selected D22 checkpoints, `convnext_tiny_natural_ce_roi_margin15_seed123_foldN_best.pt`, with frozen canonical folds and class order `akiec,bcc,bkl,df,mel,nv,vasc`. These are distinct from D26's JPEG-matched fixed15 checkpoints. Baseline crops use the unchanged `crop_lesion_with_margin`: threshold reference masks at >127; margin 15% per side; each crop dimension at least 35% of the original; preserve original aspect ratio; fall back to the full image for empty masks, mask area >60%, edge contact or a crop too large to fit. The image is RGB, resized with PIL to 224×224, encoded with default JPEG settings, decoded, and passed through `ConvNeXt_Tiny_Weights.DEFAULT.transforms()`. Saved runs used batch 8, CUDA autocast, torch 2.12.0+cu126, torchvision 0.27.0+cu126 and Pillow 12.2.0. No model weights are updated.
+
+For each baseline ROI, translate left/right by `round(0.05 * crop_width)` or up/down by `round(0.05 * crop_height)`, changing one axis at a time. Alternatively multiply both dimensions by 0.9 or 1.1 about the crop center: round dimensions first (minimum 1 pixel), then round the top-left coordinates and add the rounded dimensions. Python rounding is used. Reject an out-of-image rectangle first, then any rectangle losing even one foreground pixel. Do not clamp, pad or replace a rejected variant with baseline. Full-image reference fallbacks are excluded from all six variations. Scale changes jointly alter lesion scale and context after resizing; position changes alter the visible context and lesion placement.
+
+**Identity and completeness verification:** all 15 D27 files parse; each fold CSV contains each canonical image exactly six times with unique `(image_id, variant)` keys. All 8,530 unique image IDs, diagnoses, lesion IDs and true-label indices match the frozen assignments and current development metadata; all five train/validation lesion overlaps are zero. Frozen CSV SHA-256 remains `a55ff247594caa882a0cd3c45daabaa056fa864bdba850bfb172b6a3b0a67248`. Baseline class predictions match the historical D23 reference predictions by image ID and reproduce the D22 fold metrics. All five current checkpoint sizes and SHA-256 fingerprints match the historical [phase-1 artifact manifest](../../reports/segmentation/phase1_artifact_manifest.json), the D27 replay JSONs and the geometry JSONs. The local reference-mask archive, mapping and HAM10000 metadata also match that manifest.
+
+Read-only CPU reconstruction checks every original-image/mask pair, baseline rectangle, saved variant rectangle, eligibility/exclusion reason and crop-area fraction. All **8,530/8,530 baseline JPEGs** are byte-identical to the existing reference crops; all **30,866 valid variations** retain 100% of reference-mask foreground. The saved baseline replay gates report **8,530/8,530 exact class-prediction matches**, with zero pixel-only JPEG matches. This does not establish bitwise identity of logits, deterministic retraining or a clean-environment rebuild. The preparation does not rerun inference. Targeted checks passed: source AST parsing, independent confusion-matrix calculations, full CSV-to-JSON aggregate reconciliation, a Fold 1 `--dry-run` with an unused output name (no file written), and all three existing report-path/privacy tests. The canonical source is [roi_geometry_sensitivity.py](../../evaluation/roi_geometry_sensitivity.py); its per-fold CLI requires `--fold 1..5` and has no `--all-folds` flag.
+
+### Five-fold populations and metrics
+
+There are **51,180 requested image–variation rows**. Of these, **30,866** are eligible; exclusions are **13,788 reference fallbacks**, **6,217 outside-image rectangles** and **309 foreground-loss rectangles**. The baseline contains 6,232 ROI images and 2,298 fallbacks. An individual-variant matched comparison uses the same eligible image IDs for baseline and that variation; its population differs across variations. The **common eligible population** intersects eligibility across all six variations within each fold: **4,205 images from 3,224 lesions**. All direct six-way comparisons and the following margin/statistical analyses use this intersection.
+
+| Fold | All images | Reference ROI | Valid variation rows | Common images / lesions | Full-fold baseline macro F1 | Common baseline macro F1 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1707 | 1241 | 6172 | 852 / 646 | 0.777217 | 0.755616 |
+| 2 | 1706 | 1259 | 6249 | 844 / 642 | 0.734088 | 0.723132 |
+| 3 | 1706 | 1245 | 6195 | 831 / 641 | 0.756871 | 0.759041 |
+| 4 | 1705 | 1252 | 6156 | 840 / 649 | 0.736785 | 0.715769 |
+| 5 | 1706 | 1235 | 6094 | 838 / 646 | 0.751009 | 0.751465 |
+
+**Paired macro F1 changes on common eligible images (variant minus baseline):** use all seven labels with zero-division values set to zero; recalculate both predictions on identical image IDs in each fold. The mean below weights the five fold differences equally; it is not pooled OOF F1 or a comparison with the full-fold baseline.
+
+| Fold | Left 5% | Right 5% | Up 5% | Down 5% | Scale 0.9× | Scale 1.1× |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | −0.019569 | +0.009594 | +0.014288 | −0.029464 | −0.052830 | −0.006094 |
+| 2 | +0.030003 | +0.026123 | −0.024039 | +0.001816 | −0.020616 | +0.044571 |
+| 3 | −0.008274 | +0.004884 | −0.001544 | +0.003171 | +0.006975 | −0.003933 |
+| 4 | +0.015958 | +0.030744 | −0.001510 | +0.010654 | −0.015925 | +0.006879 |
+| 5 | −0.028840 | −0.028245 | −0.024238 | −0.043323 | −0.032282 | −0.048295 |
+| **Mean** | **−0.002144** | **+0.008620** | **−0.007409** | **−0.011429** | **−0.022936** | **−0.001374** |
+| **Improved folds** | **2/5** | **4/5** | **1/5** | **3/5** | **1/5** | **2/5** |
+
+The independently calculated values match all six supplied mean-difference and improved-fold targets at the stated precision. The original JSONs additionally contain individual-variant matched macro F1, per-class support, recall and F1; those aggregates also reconcile with CSV predictions.
+
+| Variation | Individually eligible images | Flips on individual support | Flips on common support | Exploratory 95% lesion-bootstrap interval for mean common Δ F1 |
+|---|---:|---:|---:|---:|
+| Left 5% | 5077 | 279 | 236 | [−0.02051, +0.02506] |
+| Right 5% | 5337 | 279 | 241 | [−0.00707, +0.02436] |
+| Up 5% | 5118 | 287 | 253 | [−0.02343, +0.01182] |
+| Down 5% | 5069 | 247 | 218 | [−0.02707, +0.00561] |
+| Scale 0.9× | 6052 | 362 | 256 | [−0.04413, +0.00225] |
+| Scale 1.1× | 4213 | 249 | 249 | [−0.02275, +0.02666] |
+
+**Lesion-bootstrap methodology:** 10,000 replicates; NumPy `default_rng(123)`; process folds 1→5, sort common images by image ID and factorize lesion IDs in sorted order within each fold. In each replicate draw the original number of common-eligible lesions with replacement uniformly within each fixed fold, retaining all common images of a drawn lesion with its multiplicity and all seven predictions (baseline plus six variants). Recalculate seven-class macro F1 from the resampled confusion matrices, subtract paired baseline and average the five fold differences equally. Use empirical 2.5th and 97.5th percentiles, without multiplicity adjustment. The same lesion draws serve all six variants. All six intervals include zero. These are exploratory intervals conditional on the existing selected checkpoints and folds; overlapping training sets, training uncertainty and post-hoc investigation are not resolved by lesion clustering.
+
+**Instability:** **577/4,205 images (13.72%)** change their predicted class under at least one variation. A flip includes correct→wrong, wrong→correct and wrong→different-wrong, so it does not necessarily mean degradation. On common support, position flips are **948/(4×4,205) = 5.64%**, and scale flips **505/(2×4,205) = 6.00%**. These are rates per image–variation opportunity, not percentages of images with any flip. The latter are 11.75% for any position variation and 9.37% for any scale variation; there are four position opportunities versus two scale opportunities. The paired scale-minus-position opportunity-rate difference is **+0.369 percentage points**, with a lesion-bootstrap interval **[−0.042, +0.781] percentage points**. This separate 10,000-replicate stream resets `default_rng(123)`, samples lesions within folds as above, sums per-image differences (mean of two scale flips minus mean of four position flips), and divides by the resampled pooled image count. Neither family clearly dominates at these particular, differently parameterized perturbation magnitudes; this is not an equivalence test.
+
+### Baseline logit margin and lesion-aware association
+
+The saved baseline margin is the largest minus second-largest baseline logit, irrespective of the true class. It is a decision margin, not calibrated confidence or the true-class probability. Count each common-eligible image once, and define its binary instability outcome as any flip among the six variants. Class means are not used in the following median table.
+
+| True class | Common images | Median baseline top-two logit margin | Images with any flip |
+|---|---:|---:|---:|
+| akiec | 104 | 3.2002 | 43/104 (41.35%) |
+| bcc | 278 | 4.7036 | 64/278 (23.02%) |
+| bkl | 420 | 4.2051 | 120/420 (28.57%) |
+| df | 38 | 2.8442 | 15/38 (39.47%) |
+| mel | 412 | 4.0664 | 112/412 (27.18%) |
+| nv | 2853 | 8.1641 | 219/2853 (7.68%) |
+| vasc | 100 | 6.0107 | 4/100 (4.00%) |
+
+**Quartile definition matters:** within each fold's common population, calculate the 25th percentile of baseline margin by linear interpolation and count margins ≤ that threshold. Fold 1→5 thresholds are **5.148682, 2.625488, 3.512695, 4.119629, 4.990723**. **549/577 = 95.15%** of unstable images fall in their own fold's lowest margin quartile, reproducing the approximate 95.1% target. A single pooled common-population quartile gives threshold 3.904297 and **526/577 = 91.16%**, so the unqualified phrase “lowest quartile” would be ambiguous. Fold-specific thresholds are appropriate to the observed differences in logit scale across separately trained checkpoints.
+
+**Regression specification:** use one Bernoulli observation per common image (N=4,205), with `flip_any` as outcome and `minority = 1[true_class != nv]`. This binary grouping includes vasc and does not imply all minority classes behave alike. Fit unpenalized maximum-likelihood logistic regressions with an intercept and four fold indicators (Fold 1 reference):
+
+- Model A: `logit P(flip_any) = intercept + minority + C(fold)`.
+- Model B: add `ln(1 + baseline_top2_logit_margin)` and `baseline_correct = 1[reference_prediction == true_label]` as linear terms on the log-odds scale. There are no interactions or class-specific coefficients.
+
+Use lesion-cluster sandwich covariance with **G=3,224** clusters, retaining all images from each lesion. With `H = X' diag(p(1−p)) X` and lesion score `s_g = sum_i X_i(y_i−p_i)`, covariance is `H⁻¹(sum_g s_g s_g')H⁻¹ × G/(G−1) × (N−1)/(N−K)`, where K is 6 or 8 model coefficients. The minority odds ratio is `exp(beta_minority)`; its two-sided 95% Wald interval is `exp(beta_minority ± 1.959964 × cluster_SE)`. CPU calculations used Python 3.13.7, NumPy 2.4.6, pandas 3.0.5 and SciPy 1.18.1; numerical likelihood optimization was checked by the score equations. This covariance accounts for lesions, not dependence from overlapping fold-training sets.
+
+The independently estimated minority-versus-nv OR is **4.3629 [3.5434, 5.3720]** with fold adjustment, and **1.2029 [0.8871, 1.6311]** after adding log1p margin and correctness. The 4.36→1.20 point estimates reproduce the targets under this explicit specification. **Interval discrepancy:** the independently reproduced adjusted lower limit is 0.8871 (0.89 to two decimals), rather than the supplied 0.88; the upper limit agrees at 1.63. The supplied targets do not specify an interval estimator or margin transform, and the original statistical-analysis implementation is not among the 15 artifacts, so exact identity of the earlier interval procedure is unverified. Do not silently substitute 0.88. A sensitivity check using raw linear margin instead of log1p gives **OR 1.0865 [0.8162, 1.4462]**; the adjustment result depends on functional form. Both adjusted intervals include one.
+
+**Interpretation and limits:** smaller baseline margins are strongly associated with instability; five minority classes show higher descriptive flip rates than nv, while vasc is a notable exception. The attenuated adjusted OR is a conditional statistical association, not evidence that margins mediate a causal effect or that class differences disappear. Margin and correctness are observational properties of the same classifier, not randomized interventions. Raising minority-class margins is a motivated research hypothesis, not a demonstrated solution. Eligibility selects relatively feasible reference crops and the common population covers only 49.30% of development images; results do not characterize excluded lesions or all segmentation failures. Artificial translations/scales preserving reference-mask pixels do not reproduce missing lesion pixels, mask topology errors or the full distribution of automatic-segmentation errors. Mask provenance remains incomplete. Only one existing checkpoint per fold, the tested perturbation sizes and development data are evaluated; logits/probabilities are taken from the saved inference, without a new inference pass. This is selected-checkpoint development-fold evidence, not independent test or clinical validation.
+
+**Decision:** accept geometry sensitivity as a diagnostic finding and retain the existing cropping rule. No alternative position or scale rule is accepted. D26's margin-jitter rejection, LCC rejection and existing model/ensemble decisions remain in force. LDAM may be reconsidered only in a future controlled ROI experiment with its own matched control and approval; this hypothesis does not reverse D21's result, implement D28 or authorize training.
+
+### Original numerical evidence and publication boundary
+
+Each row below identifies the original replay gate, per-image variation CSV and numerical summary. The per-fold checkpoint fingerprints are in both JSONs and reconcile with the historical manifest linked above.
+
+| Fold | Baseline replay JSON | Geometry CSV | Geometry summary JSON |
+|---:|---|---|---|
+| 1 | [replay](../../reports/roi_geometry_sensitivity/d27_fold1_reference_replay.json) | [variants](../../reports/roi_geometry_sensitivity/d27_fold1_geometry_variants.csv) | [summary](../../reports/roi_geometry_sensitivity/d27_fold1_geometry_variants.json) |
+| 2 | [replay](../../reports/roi_geometry_sensitivity/d27_fold2_reference_replay.json) | [variants](../../reports/roi_geometry_sensitivity/d27_fold2_geometry_variants.csv) | [summary](../../reports/roi_geometry_sensitivity/d27_fold2_geometry_variants.json) |
+| 3 | [replay](../../reports/roi_geometry_sensitivity/d27_fold3_reference_replay.json) | [variants](../../reports/roi_geometry_sensitivity/d27_fold3_geometry_variants.csv) | [summary](../../reports/roi_geometry_sensitivity/d27_fold3_geometry_variants.json) |
+| 4 | [replay](../../reports/roi_geometry_sensitivity/d27_fold4_reference_replay.json) | [variants](../../reports/roi_geometry_sensitivity/d27_fold4_geometry_variants.csv) | [summary](../../reports/roi_geometry_sensitivity/d27_fold4_geometry_variants.json) |
+| 5 | [replay](../../reports/roi_geometry_sensitivity/d27_fold5_reference_replay.json) | [variants](../../reports/roi_geometry_sensitivity/d27_fold5_geometry_variants.csv) | [summary](../../reports/roi_geometry_sensitivity/d27_fold5_geometry_variants.json) |
+
+Proposed publication scope is exactly these **15 new report paths**, `evaluation/roi_geometry_sensitivity.py`, this existing history, the main `README.md` and the latest local `AGENTS.md` (**19 files before generated indexes**). Working-tree content was inspected for private paths/credentials using the repository scanner's text checks and schema/content review; this is heuristic preparation, not the staged-blob gate. No numerical evidence, frozen split, checkpoint, dataset, crop, mask or prior experiment entry is rewritten. Local ignored verification scripts/results and unrelated untracked files are excluded.
+
+Under the latest `AGENTS.md`, request approval for those exact report paths before staging them; only then run `python -B -m evaluation.build_reports_index`. Inspect the artifact count, groupings, paths and links against the final staged report set. A read-only preview using the existing generator's discovery/classification functions finds **2,436 current artifacts / 65 groups**, and predicts **2,451 / 66** after adding precisely these 15 reports. D27 is grouped as `d27`, category `Other`, type `artifact`; the existing generic classifier does not infer an aggregate F1 for it. No generator changes are proposed. Obtain separate approval for exact-path staging of generated `reports/README.md` and `reports/MANIFEST.csv`; they are not yet regenerated or included in a staging authorization. The generator records working-tree sizes. The five new CSVs currently contain CRLF: LF normalization would reduce their byte counts by **10,243 / 10,237 / 10,237 / 10,231 / 10,237** for Folds 1→5. These are a preview, not staged blob measurements; check actual staged sizes after approval without changing evidence or line-ending policy. After approved staging, run `python -B scripts/prepublish_check.py`, inspect the complete staged patch and stat, and obtain separate authorization for commit and push.
 
 ---
 

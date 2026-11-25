@@ -2374,6 +2374,21 @@ reports/resnet18_layer3_layer4_epoch_3_test_report.json,resnet18,ResNet,,artifac
 reports/resnet18_layer3_layer4_training_history.json,resnet18,ResNet,,training history,433
 reports/resnet18_model_evaluation_report.json,resnet18,ResNet,,artifact,1627
 reports/resnet18_training_history.json,resnet18,ResNet,,training history,434
+reports/roi_geometry_sensitivity/d27_fold1_geometry_variants.csv,d27,Other,1,artifact,1797779
+reports/roi_geometry_sensitivity/d27_fold1_geometry_variants.json,d27,Other,1,artifact,15667
+reports/roi_geometry_sensitivity/d27_fold1_reference_replay.json,d27,Other,1,artifact,1135
+reports/roi_geometry_sensitivity/d27_fold2_geometry_variants.csv,d27,Other,2,artifact,1797766
+reports/roi_geometry_sensitivity/d27_fold2_geometry_variants.json,d27,Other,2,artifact,15733
+reports/roi_geometry_sensitivity/d27_fold2_reference_replay.json,d27,Other,2,artifact,1137
+reports/roi_geometry_sensitivity/d27_fold3_geometry_variants.csv,d27,Other,3,artifact,1794132
+reports/roi_geometry_sensitivity/d27_fold3_geometry_variants.json,d27,Other,3,artifact,15734
+reports/roi_geometry_sensitivity/d27_fold3_reference_replay.json,d27,Other,3,artifact,1137
+reports/roi_geometry_sensitivity/d27_fold4_geometry_variants.csv,d27,Other,4,artifact,1792196
+reports/roi_geometry_sensitivity/d27_fold4_geometry_variants.json,d27,Other,4,artifact,15791
+reports/roi_geometry_sensitivity/d27_fold4_reference_replay.json,d27,Other,4,artifact,1137
+reports/roi_geometry_sensitivity/d27_fold5_geometry_variants.csv,d27,Other,5,artifact,1793167
+reports/roi_geometry_sensitivity/d27_fold5_geometry_variants.json,d27,Other,5,artifact,15719
+reports/roi_geometry_sensitivity/d27_fold5_reference_replay.json,d27,Other,5,artifact,1137
 reports/roi_margin_robust/D26_PUBLICATION.md,Other reports,Other,,artifact,15040
 reports/roi_margin_robust/roi_jpeg_fixed_vs_jitter_fold1.csv,roi_jpeg_fixed_vs_jitter,Other,1,artifact,79093
 reports/roi_margin_robust/roi_jpeg_fixed_vs_jitter_fold1.json,roi_jpeg_fixed_vs_jitter,Other,1,artifact,11652

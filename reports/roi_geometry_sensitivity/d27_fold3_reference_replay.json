@@ -1,0 +1,28 @@
+{
+  "experiment": "D27 reference-ROI reconstruction/replay gate",
+  "stage": "full-fold-baseline-replay",
+  "fold": 3,
+  "n_checked": 1706,
+  "exact_reference_prediction_matches": 1706,
+  "jpeg_byte_identical": 1706,
+  "jpeg_pixel_identical_but_bytes_differ": 0,
+  "crop_status_counts": {
+    "roi": 1245,
+    "fallback_large_crop": 361,
+    "fallback_edge": 30,
+    "fallback_large_area": 70
+  },
+  "replayed_macro_f1": 0.7568708344215451,
+  "archive_macro_f1": 0.7568708344215451,
+  "D22_checkpoint_path": "checkpoints/convnext_tiny_natural_ce_roi_margin15_seed123_fold3_best.pt",
+  "D22_checkpoint_sha256": "8b3a76cb0efb3a95ee34ce6efd6a50048f9bb21af27f074654a609cc1aac2b35",
+  "reference_input": "Masks.zip + Masks_to_IsicId_mapping.csv + original JPEGs",
+  "processing": "crop_lesion_with_margin(0.15), RGB resize(224x224), default JPEG, ConvNeXt_Tiny_Weights.DEFAULT.transforms()",
+  "device_type": "cuda",
+  "versions": {
+    "torch": "2.12.0+cu126",
+    "torchvision": "0.27.0+cu126",
+    "pillow": "12.2.0"
+  },
+  "limitations": "Historical development fold replay only; not independent test data."
+}

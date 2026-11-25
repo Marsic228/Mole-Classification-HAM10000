@@ -1,6 +1,6 @@
 # Research Report Index
 
-Automatically indexed **2,436 Git-tracked report artifacts** across **65 experiment/report groups**.
+Automatically indexed **2,451 Git-tracked report artifacts** across **66 experiment/report groups**.
 
 **The files are still stored at their original paths.** This index does not rename, move, or delete them. The [CSV manifest](MANIFEST.csv) lists every file and can be filtered by experiment, fold, or report type.
 
@@ -20,7 +20,7 @@ Important: reported metrics use different validation protocols. Do not compare f
 - [MobileNet](#mobilenet) — 1 groups
 - [Segmentation and automatic ROI](#segmentation-and-automatic-roi) — 7 groups
 - [Provenance and verification](#provenance-and-verification) — 2 groups
-- [Other](#other) — 5 groups
+- [Other](#other) — 6 groups
 
 ## ConvNeXt
 
@@ -127,6 +127,7 @@ Important: reported metrics use different validation protocols. Do not compare f
 | Run / report group | Files | Folds | Best-checkpoint macro F1 (5 folds) | Starting points |
 |---|---:|---:|---:|---|
 | `augmented_sampler` | 1 | — | — | [augmented_sampler_training_history.json](augmented_sampler_training_history.json) |
+| `d27` | 15 | 1, 2, 3, 4, 5 | — | [d27_fold1_geometry_variants.csv](roi_geometry_sensitivity/d27_fold1_geometry_variants.csv) · [d27_fold1_geometry_variants.json](roi_geometry_sensitivity/d27_fold1_geometry_variants.json) |
 | `dataset` | 1 | — | — | [dataset_summary.json](dataset_summary.json) |
 | `Other reports` | 43 | — | — | [oof_convnext_original_folds_report.json](oof_convnext_original_folds_report.json) · [oof_panderm_original_folds_report.json](oof_panderm_original_folds_report.json) |
 | `roi_jpeg_fixed_vs_jitter` | 10 | 1, 2, 3, 4, 5 | — | [roi_jpeg_fixed_vs_jitter_fold1.csv](roi_margin_robust/roi_jpeg_fixed_vs_jitter_fold1.csv) · [roi_jpeg_fixed_vs_jitter_fold1.json](roi_margin_robust/roi_jpeg_fixed_vs_jitter_fold1.json) |
