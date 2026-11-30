@@ -1278,6 +1278,42 @@ Under the latest `AGENTS.md`, request approval for those exact report paths befo
 
 ---
 
+## D28. ROI loss scaling and class-dependent margins — VERIFIED — REJECTED AS CE REPLACEMENTS
+
+**Technical closeout: 2026-11-30.** The two new configurations use the same reference-mask ROI, natural sampling, canonical folds, seed 123, CutMix, EMA, warmup and raw-logit validation recipe as the D22 CE control. Scaled CE applies `CE(30*z,y)` with no margin. LDAM applies `CE(30*(z-m_y),y)`, subtracting a margin only from the target logit; margins are proportional to training-fold `n_class^(-1/4)` and normalized to maximum 0.5. There is no DRW or inference-time margin. The Scaled CE control separates scaling from class-dependent margins. The canonical parameterized training source is [convnext_tiny_cv_train_roi_ldam.py](../../experiments/convnext/convnext_tiny_cv_train_roi_ldam.py), requiring `--fold 1..5 --loss scaled_ce|ldam`.
+
+**Verification:** all 8,530 images and 6,349 lesions reconcile to the frozen split and live metadata; each image appears once in classification OOF, with zero train/validation lesion overlap and class order `akiec,bcc,bkl,df,mel,nv,vasc`. The frozen CSV SHA256 is `a55ff247594caa882a0cd3c45daabaa056fa864bdba850bfb172b6a3b0a67248`. All ten new histories, best summaries and individual epoch reports reconcile; selected epochs are Scaled CE **8/9/14/13/7**, LDAM **9/5/7/5/7**. All 15 current checkpoint hashes, checkpoint-selected epochs and checkpoint metrics match the saved comparisons. CE hashes match the D22 historical manifest; both CE reference and predicted labels exactly match D23 row evidence by image ID. All 15 reference fold F1 replay differences from selected scores are exactly zero. Stored geometry gates reproduce all reference class predictions; their checkpoint hashes, labels and populations reconcile. Geometry rectangles, statuses, eligibility and exclusion reasons match archived D27 exactly across all three models. This closeout performs CPU aggregation and checkpoint metadata inspection, with no retraining, repeated inference or new pixel reconstruction. Source fingerprints document inspected current bytes, not authenticated historical execution.
+
+| Model | Reference fold-mean F1 ± sample SD | Predicted fold-mean F1 ± sample SD | Predicted pooled OOF F1 | Predicted pooled accuracy |
+|---|---:|---:|---:|---:|
+| CE | 0.751194 ± 0.017390 | 0.742623 ± 0.027058 | 0.743661 | 0.850879 |
+| Scaled CE | 0.737581 ± 0.025301 | 0.732553 ± 0.028655 | 0.735433 | 0.845487 |
+| LDAM | 0.738593 ± 0.017893 | 0.727829 ± 0.025098 | 0.730172 | 0.842438 |
+
+| Predicted ROI paired contrast | Fold-mean F1 difference [95% interval] | Pooled OOF F1 difference [95% interval] |
+|---|---:|---:|
+| Scaled CE minus CE | −0.010069 [−0.028072, +0.007297] | −0.008228 [−0.026077, +0.009577] |
+| LDAM minus CE | −0.014794 [−0.032680, +0.002643] | −0.013489 [−0.031875, +0.004706] |
+| LDAM minus Scaled CE | −0.004724 [−0.022198, +0.013596] | −0.005261 [−0.022934, +0.012324] |
+
+All expected classification values and geometry flip counts reconcile; no substantive discrepancy was found. These intervals include zero: rejection as a replacement is a protocol decision based on lack of observed improvement, not proof of degradation or equivalence.
+
+**Geometry:** the common six-variant population is identical for all models: **4,205 images / 3,224 lesions / 25,230 perturbation opportunities per model**. CE uses archived D27 row predictions; new Scaled CE/LDAM rows are in `reports/roi_loss_geometry/`. Common-population flips/regressions/corrections are **1,453/658/602 CE**, **1,629/687/688 Scaled CE**, **1,442/592/616 LDAM**. Unconditional flip rates are **5.7590% / 6.4566% / 5.7154%**. LDAM−Scaled CE flip-rate difference is **−0.7412 percentage points [−1.3657, −0.1098]**; LDAM−CE is **−0.0436 [−0.6491, +0.5495]**. Scaled CE−CE is **+0.6976 [+0.0629, +1.3121]**. Fewer flips can include fewer beneficial corrections; rates are not F1 or clinical quality measures.
+
+Cross-model differences in mean perturbed macro F1 (first mean within each variant over five folds, then equal mean over six variants) are **Scaled CE−CE −0.013351 [−0.032152, +0.011254]**, **LDAM−CE −0.015752 [−0.034748, +0.004180]**, **LDAM−Scaled CE −0.002401 [−0.023639, +0.016804]**. The aggregate separately includes each variant-minus-matched-reference F1, all cross-model variant F1 contrasts, differences of within-model sensitivity, regression/correction rates and intervals. This preserves the exploratory robustness finding relative to Scaled CE without claiming ordinary-CE superiority.
+
+Geometry common coverage by true class is **104/286 akiec, 278/428 bcc, 420/929 bkl, 38/98 df, 412/973 mel, 2,853/5,686 nv, 100/130 vasc**. Unequal coverage, particularly only 38 df images, limits minority-class conclusions. Every F1 comparison uses matched IDs; the full classification population and geometry subset remain separate.
+
+**Statistical definitions:** [aggregate_roi_loss.py](../../evaluation/aggregate_roi_loss.py) computes fixed seven-class macro F1 with zero for undefined class F1, unweighted five-fold means and sample SD (`ddof=1`), and separately pooled OOF metrics. Paired lesion-cluster bootstrap uses **10,000 replicates, NumPy `default_rng(123)`**, separately reset for full classification and common geometry. Folds stay fixed; process folds 1→5, sort images by image ID and factorize lesion IDs in sorted order. Within each fold draw its original number of lesions uniformly with replacement, using multinomial counts in batches of 128, retaining all eligible images of each drawn lesion with multiplicity and all paired predictions. All contrasts in an analysis share draws. Recompute fold and pooled confusion counts; use linear empirical 2.5th/97.5th percentiles without multiplicity correction. Geometry samples common-eligible lesions, retaining their common-eligible images. Unconditional rates divide by all image–variant opportunities; conditional regression/correction denominators are reference-correct/reference-wrong opportunities. A flip includes wrong→wrong. This random stream can differ slightly from equivalent image-index bootstrap implementations; its exact specification is reproducible.
+
+**Limits:** intervals condition on existing selected checkpoints and folds; they exclude retraining/selection uncertainty and dependence caused by overlapping training sets. Multiple exploratory comparisons, rare classes and eligibility selection limit interpretation. Artificial reference-mask perturbations differ from real segmentation errors. Confidence and raw logit margins are not calibrated across loss scales. There is no independent or clinical validation and no general superiority claim.
+
+**Decision and agreed roadmap:** reject Scaled CE and LDAM as CE replacements under this tested protocol. Retain the earlier LCC and D26 jitter rejections. D29: predicted-mask ROI training with natural sampling and ordinary CE, requiring a **separate leakage-safe feasibility review** before implementation (segmentation/classifier lesion boundaries and provenance of training versus held-out predicted crops, including whether cross-fitting is needed). D30: reference-mask ROI training with the original WRS/Focal recipe. D31: predicted ROI + WRS/Focal, conditional on earlier evidence and feasibility. Mixed ROI training is optional. Subsequently test supervised contrastive learning. This closeout does not implement or train D29–D31.
+
+**Evidence and publication:** [full aggregate JSON](../../reports/roi_loss/d28_aggregate.json) includes per-class metrics, confusion matrices, all paired intervals, methods, limits and input SHA256 fingerprints. [D28 publication preparation](../../reports/roi_loss/D28_PUBLICATION.md) enumerates exact proposed paths and exclusions. Targeted statistical tests verify whole-lesion multiplicity, pairing, geometry denominators and agreement with an independent image-expansion bootstrap. Historical evidence and report paths are preserved. Staging, regenerated report indexes, staged-blob gate, commit and push remain separate approval steps; none is performed by this closeout.
+
+---
+
 # 7. Inference / stability experiments
 
 ## E1. Horizontal-flip TTA — CLOSED

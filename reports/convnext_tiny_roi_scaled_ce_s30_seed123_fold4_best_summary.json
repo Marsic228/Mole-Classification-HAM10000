@@ -1,0 +1,33 @@
+{
+  "fold": 4,
+  "train_seed": 123,
+  "ema_decay": 0.999,
+  "warmup_start_factor": 0.1,
+  "warmup_epochs": 1,
+  "best_epoch": 13,
+  "best_macro_f1": 0.7410859340704643,
+  "training_loss": "scaled_ce",
+  "validation_loss": "CrossEntropy_raw_logits",
+  "class_order": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ],
+  "preflight": false,
+  "epochs_completed": 15,
+  "train_fold_class_counts": [
+    229,
+    343,
+    743,
+    78,
+    779,
+    4549,
+    104
+  ],
+  "ldam_max_m": 0.0,
+  "ldam_scale": 30.0
+}

@@ -1,6 +1,6 @@
 # Research Report Index
 
-Automatically indexed **2,451 Git-tracked report artifacts** across **66 experiment/report groups**.
+Automatically indexed **2,622 Git-tracked report artifacts** across **71 experiment/report groups**.
 
 **The files are still stored at their original paths.** This index does not rename, move, or delete them. The [CSV manifest](MANIFEST.csv) lists every file and can be filtered by experiment, fold, or report type.
 
@@ -12,7 +12,7 @@ Important: reported metrics use different validation protocols. Do not compare f
 
 ## Browse by model family
 
-- [ConvNeXt](#convnext) — 32 groups
+- [ConvNeXt](#convnext) — 34 groups
 - [PanDerm](#panderm) — 3 groups
 - [Ensembles and OOF](#ensembles-and-oof) — 2 groups
 - [ResNet](#resnet) — 11 groups
@@ -20,7 +20,7 @@ Important: reported metrics use different validation protocols. Do not compare f
 - [MobileNet](#mobilenet) — 1 groups
 - [Segmentation and automatic ROI](#segmentation-and-automatic-roi) — 7 groups
 - [Provenance and verification](#provenance-and-verification) — 2 groups
-- [Other](#other) — 6 groups
+- [Other](#other) — 9 groups
 
 ## ConvNeXt
 
@@ -56,6 +56,8 @@ Important: reported metrics use different validation protocols. Do not compare f
 | `convnext_tiny_natural_ldam_m05_s30_seed123` | 78 | 1, 2, 3, 4, 5 | 0.7308 ± 0.0202 | [convnext_tiny_natural_ldam_m05_s30_seed123_fold1_best_summary.json](convnext_tiny_natural_ldam_m05_s30_seed123_fold1_best_summary.json) · [convnext_tiny_natural_ldam_m05_s30_seed123_fold1_training_history.json](convnext_tiny_natural_ldam_m05_s30_seed123_fold1_training_history.json) |
 | `convnext_tiny_roi_jpeg_fixed15_seed123` | 10 | 1, 2, 3, 4, 5 | 0.7512 ± 0.0174 | [convnext_tiny_roi_jpeg_fixed15_seed123_fold1_best_summary.json](convnext_tiny_roi_jpeg_fixed15_seed123_fold1_best_summary.json) · [convnext_tiny_roi_jpeg_fixed15_seed123_fold1_training_history.json](convnext_tiny_roi_jpeg_fixed15_seed123_fold1_training_history.json) |
 | `convnext_tiny_roi_jpeg_jitter10to20_seed123` | 10 | 1, 2, 3, 4, 5 | 0.7538 ± 0.0156 | [convnext_tiny_roi_jpeg_jitter10to20_seed123_fold1_best_summary.json](convnext_tiny_roi_jpeg_jitter10to20_seed123_fold1_best_summary.json) · [convnext_tiny_roi_jpeg_jitter10to20_seed123_fold1_training_history.json](convnext_tiny_roi_jpeg_jitter10to20_seed123_fold1_training_history.json) |
+| `convnext_tiny_roi_ldam_m05_s30_seed123` | 63 | 1, 2, 3, 4, 5 | 0.7386 ± 0.0179 | [convnext_tiny_roi_ldam_m05_s30_seed123_fold1_best_summary.json](convnext_tiny_roi_ldam_m05_s30_seed123_fold1_best_summary.json) · [convnext_tiny_roi_ldam_m05_s30_seed123_fold1_training_history.json](convnext_tiny_roi_ldam_m05_s30_seed123_fold1_training_history.json) |
+| `convnext_tiny_roi_scaled_ce_s30_seed123` | 76 | 1, 2, 3, 4, 5 | 0.7376 ± 0.0253 | [convnext_tiny_roi_scaled_ce_s30_seed123_fold1_best_summary.json](convnext_tiny_roi_scaled_ce_s30_seed123_fold1_best_summary.json) · [convnext_tiny_roi_scaled_ce_s30_seed123_fold1_training_history.json](convnext_tiny_roi_scaled_ce_s30_seed123_fold1_training_history.json) |
 | `convnext_tiny_v4_tta_flip` | 7 | 1, 2, 3, 4, 5 | — | [CV summary](convnext_tiny_v4_tta_flip_per_class_cv_summary.json) · [convnext_tiny_v4_tta_flip_summary.json](convnext_tiny_v4_tta_flip_summary.json) |
 | `convnext_tiny_v4_tta_flip_rot90` | 5 | 1, 2, 3, 4, 5 | — | [convnext_tiny_v4_tta_flip_rot90_fold1_evaluation.json](convnext_tiny_v4_tta_flip_rot90_fold1_evaluation.json) · [convnext_tiny_v4_tta_flip_rot90_fold2_evaluation.json](convnext_tiny_v4_tta_flip_rot90_fold2_evaluation.json) |
 
@@ -128,8 +130,11 @@ Important: reported metrics use different validation protocols. Do not compare f
 |---|---:|---:|---:|---|
 | `augmented_sampler` | 1 | — | — | [augmented_sampler_training_history.json](augmented_sampler_training_history.json) |
 | `d27` | 15 | 1, 2, 3, 4, 5 | — | [d27_fold1_geometry_variants.csv](roi_geometry_sensitivity/d27_fold1_geometry_variants.csv) · [d27_fold1_geometry_variants.json](roi_geometry_sensitivity/d27_fold1_geometry_variants.json) |
+| `d28` | 11 | 1, 2, 3, 4, 5 | — | [d28_aggregate.json](roi_loss/d28_aggregate.json) · [d28_fold1.csv](roi_loss/d28_fold1.csv) |
+| `d28_ldam` | 10 | 1, 2, 3, 4, 5 | — | [d28_ldam_fold1.csv](roi_loss_geometry/d28_ldam_fold1.csv) · [d28_ldam_fold1.json](roi_loss_geometry/d28_ldam_fold1.json) |
+| `d28_scaled_ce` | 10 | 1, 2, 3, 4, 5 | — | [d28_scaled_ce_fold1.csv](roi_loss_geometry/d28_scaled_ce_fold1.csv) · [d28_scaled_ce_fold1.json](roi_loss_geometry/d28_scaled_ce_fold1.json) |
 | `dataset` | 1 | — | — | [dataset_summary.json](dataset_summary.json) |
-| `Other reports` | 43 | — | — | [oof_convnext_original_folds_report.json](oof_convnext_original_folds_report.json) · [oof_panderm_original_folds_report.json](oof_panderm_original_folds_report.json) |
+| `Other reports` | 44 | — | — | [oof_convnext_original_folds_report.json](oof_convnext_original_folds_report.json) · [oof_panderm_original_folds_report.json](oof_panderm_original_folds_report.json) |
 | `roi_jpeg_fixed_vs_jitter` | 10 | 1, 2, 3, 4, 5 | — | [roi_jpeg_fixed_vs_jitter_fold1.csv](roi_margin_robust/roi_jpeg_fixed_vs_jitter_fold1.csv) · [roi_jpeg_fixed_vs_jitter_fold1.json](roi_margin_robust/roi_jpeg_fixed_vs_jitter_fold1.json) |
 | `weighted` | 1 | — | — | [weighted_training_history.json](weighted_training_history.json) |
 

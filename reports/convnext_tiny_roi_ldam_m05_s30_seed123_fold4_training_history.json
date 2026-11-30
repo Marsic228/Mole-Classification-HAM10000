@@ -1,0 +1,77 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 5.58516310231975,
+    "val_loss": 1.7274483653986565,
+    "val_accuracy": 0.7225806451612903,
+    "val_macro_f1": 0.3995312736029572,
+    "learning_rate": 0.0001,
+    "warmup_start_lr": 1e-05,
+    "warmup_end_lr": 0.0001,
+    "warmup_batches": 854
+  },
+  {
+    "epoch": 2,
+    "train_loss": 4.353050019436168,
+    "val_loss": 1.6114867023218458,
+    "val_accuracy": 0.8,
+    "val_macro_f1": 0.5683524388480178,
+    "learning_rate": 9.891830623632339e-05
+  },
+  {
+    "epoch": 3,
+    "train_loss": 3.4137307735160096,
+    "val_loss": 1.567849417713201,
+    "val_accuracy": 0.817008797653959,
+    "val_macro_f1": 0.6487692892628555,
+    "learning_rate": 9.572050015330874e-05
+  },
+  {
+    "epoch": 4,
+    "train_loss": 2.670088815107753,
+    "val_loss": 1.536771970374562,
+    "val_accuracy": 0.832258064516129,
+    "val_macro_f1": 0.6987710231669618,
+    "learning_rate": 9.05463412215599e-05
+  },
+  {
+    "epoch": 5,
+    "train_loss": 2.053435523508013,
+    "val_loss": 1.5105744834258177,
+    "val_accuracy": 0.8428152492668621,
+    "val_macro_f1": 0.7158095578321965,
+    "learning_rate": 8.362196501476348e-05
+  },
+  {
+    "epoch": 6,
+    "train_loss": 1.7885688618044853,
+    "val_loss": 1.4709556793498102,
+    "val_accuracy": 0.8304985337243401,
+    "val_macro_f1": 0.7105116506959875,
+    "learning_rate": 7.525e-05
+  },
+  {
+    "epoch": 7,
+    "train_loss": 1.6485400307299705,
+    "val_loss": 1.4490377836138288,
+    "val_accuracy": 0.8228739002932551,
+    "val_macro_f1": 0.6758883612730177,
+    "learning_rate": 6.57963412215599e-05
+  },
+  {
+    "epoch": 8,
+    "train_loss": 1.4927885121921098,
+    "val_loss": 1.4462844991238317,
+    "val_accuracy": 0.827565982404692,
+    "val_macro_f1": 0.6842161305203583,
+    "learning_rate": 5.567415893174885e-05
+  },
+  {
+    "epoch": 9,
+    "train_loss": 1.496821599246701,
+    "val_loss": 1.4504672611985252,
+    "val_accuracy": 0.829325513196481,
+    "val_macro_f1": 0.7071886097825965,
+    "learning_rate": 4.532584106825116e-05
+  }
+]

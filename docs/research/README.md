@@ -27,6 +27,8 @@ D22’s `convnext_tiny_natural_ce_roi_margin15_seed123` and D26’s `convnext_ti
 - [Verified five-fold results and separate pooled OOF metrics](../../reports/segmentation/automatic_roi_5fold_summary.json)
 - [Critical artifact SHA-256 manifest and pre-edit Git state](../../reports/segmentation/phase1_artifact_manifest.json)
 
+**D28 closeout (2026-11-30):** ROI Scaled CE and LDAM are rejected as ordinary-CE replacements under the tested natural-sampling protocol. Predicted ROI fold-mean F1 ± sample SD is **0.742623 ± 0.027058 CE / 0.732553 ± 0.028655 Scaled CE / 0.727829 ± 0.025098 LDAM**; pooled OOF F1 is **0.743661 / 0.735433 / 0.730172**. All three paired classification intervals include zero. LDAM has fewer artificial-geometry flips than Scaled CE, but no established robustness advantage over ordinary CE. See [canonical D28 verification and roadmap](Diploma_Experiment_History.md#d28-roi-loss-scaling-and-class-dependent-margins--verified--rejected-as-ce-replacements), [full aggregation](../../reports/roi_loss/d28_aggregate.json), and [exact proposed publication paths](../../reports/roi_loss/D28_PUBLICATION.md). D29 requires a separate leakage-safe feasibility review; no future experiment is implemented here.
+
 **Other source locations:** [raw report index](../../reports/README.md), [historical source snapshots](../../archive/recovered_sources/README.md), [per-fold CSV exports](../../reports/repro_audit/), [canonical folds](../../splits/ham10000_dev_cv_v1.csv).
 
 ## Check a representative checkpoint (repository root)

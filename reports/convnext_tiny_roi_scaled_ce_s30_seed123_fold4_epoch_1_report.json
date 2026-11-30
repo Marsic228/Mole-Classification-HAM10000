@@ -1,0 +1,11 @@
+{
+  "epoch": 1,
+  "train_loss": 1.4495482136750597,
+  "val_loss": 1.8325337918005258,
+  "val_accuracy": 0.555425219941349,
+  "val_macro_f1": 0.3047320992786383,
+  "learning_rate": 0.0001,
+  "warmup_start_lr": 1e-05,
+  "warmup_end_lr": 0.0001,
+  "warmup_batches": 854
+}

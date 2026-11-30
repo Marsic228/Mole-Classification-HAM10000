@@ -1,0 +1,489 @@
+{
+  "experiment": "D28 ROI loss geometry robustness",
+  "stage": "geometry-full-fold",
+  "fold": 1,
+  "n_images": 1707,
+  "n_reference_roi": 1241,
+  "reference_crop_status_counts": {
+    "roi": 1241,
+    "fallback_edge": 52,
+    "fallback_large_crop": 355,
+    "fallback_large_area": 59
+  },
+  "n_rows": 10242,
+  "device_type": "cuda",
+  "variants": {
+    "left": {
+      "requested": 1707,
+      "eligible": 1007,
+      "eligible_lesions": 769,
+      "excluded": {
+        "lesion_pixel_loss": 2,
+        "outside_image": 232,
+        "reference_fallback": 466
+      },
+      "prediction_changes": 54,
+      "regressions": 22,
+      "corrections": 23,
+      "wrong_to_other_wrong": 9,
+      "reference_macro_f1_matched": 0.7336216835904928,
+      "variant_macro_f1_matched": 0.7197586933634469,
+      "delta_macro_f1_matched": -0.013862990227045957,
+      "per_class": {
+        "akiec": {
+          "support": 21,
+          "reference_recall": 0.5238095238095238,
+          "variant_recall": 0.47619047619047616,
+          "reference_f1": 0.5238095238095238,
+          "variant_f1": 0.5
+        },
+        "bcc": {
+          "support": 67,
+          "reference_recall": 0.8059701492537313,
+          "variant_recall": 0.835820895522388,
+          "reference_f1": 0.8059701492537313,
+          "variant_f1": 0.8057553956834532
+        },
+        "bkl": {
+          "support": 101,
+          "reference_recall": 0.6237623762376238,
+          "variant_recall": 0.6336633663366337,
+          "reference_f1": 0.6847826086956522,
+          "variant_f1": 0.6844919786096256
+        },
+        "df": {
+          "support": 9,
+          "reference_recall": 0.7777777777777778,
+          "variant_recall": 0.6666666666666666,
+          "reference_f1": 0.7777777777777778,
+          "variant_f1": 0.7058823529411765
+        },
+        "mel": {
+          "support": 96,
+          "reference_recall": 0.4479166666666667,
+          "variant_recall": 0.4270833333333333,
+          "reference_f1": 0.5180722891566265,
+          "variant_f1": 0.5157232704402516
+        },
+        "nv": {
+          "support": 692,
+          "reference_recall": 0.9436416184971098,
+          "variant_recall": 0.9465317919075145,
+          "reference_f1": 0.9158485273492286,
+          "variant_f1": 0.9173669467787114
+        },
+        "vasc": {
+          "support": 21,
+          "reference_recall": 0.9523809523809523,
+          "variant_recall": 0.9523809523809523,
+          "reference_f1": 0.9090909090909091,
+          "variant_f1": 0.9090909090909091
+        }
+      }
+    },
+    "right": {
+      "requested": 1707,
+      "eligible": 1073,
+      "eligible_lesions": 833,
+      "excluded": {
+        "lesion_pixel_loss": 3,
+        "outside_image": 165,
+        "reference_fallback": 466
+      },
+      "prediction_changes": 72,
+      "regressions": 31,
+      "corrections": 27,
+      "wrong_to_other_wrong": 14,
+      "reference_macro_f1_matched": 0.7219561859132195,
+      "variant_macro_f1_matched": 0.7139594790727389,
+      "delta_macro_f1_matched": -0.007996706840480594,
+      "per_class": {
+        "akiec": {
+          "support": 22,
+          "reference_recall": 0.5,
+          "variant_recall": 0.45454545454545453,
+          "reference_f1": 0.4888888888888889,
+          "variant_f1": 0.46511627906976744
+        },
+        "bcc": {
+          "support": 69,
+          "reference_recall": 0.8260869565217391,
+          "variant_recall": 0.8260869565217391,
+          "reference_f1": 0.8085106382978723,
+          "variant_f1": 0.8028169014084507
+        },
+        "bkl": {
+          "support": 103,
+          "reference_recall": 0.6407766990291263,
+          "variant_recall": 0.6601941747572816,
+          "reference_f1": 0.6984126984126984,
+          "variant_f1": 0.6903553299492385
+        },
+        "df": {
+          "support": 10,
+          "reference_recall": 0.6,
+          "variant_recall": 0.6,
+          "reference_f1": 0.6666666666666666,
+          "variant_f1": 0.6666666666666666
+        },
+        "mel": {
+          "support": 96,
+          "reference_recall": 0.4791666666666667,
+          "variant_recall": 0.4583333333333333,
+          "reference_f1": 0.5508982035928144,
+          "variant_f1": 0.5333333333333333
+        },
+        "nv": {
+          "support": 751,
+          "reference_recall": 0.9507323568575233,
+          "variant_recall": 0.9467376830892144,
+          "reference_f1": 0.9272727272727272,
+          "variant_f1": 0.9263843648208469
+        },
+        "vasc": {
+          "support": 22,
+          "reference_recall": 0.9545454545454546,
+          "variant_recall": 0.9545454545454546,
+          "reference_f1": 0.9130434782608695,
+          "variant_f1": 0.9130434782608695
+        }
+      }
+    },
+    "up": {
+      "requested": 1707,
+      "eligible": 1026,
+      "eligible_lesions": 781,
+      "excluded": {
+        "lesion_pixel_loss": 11,
+        "outside_image": 204,
+        "reference_fallback": 466
+      },
+      "prediction_changes": 61,
+      "regressions": 23,
+      "corrections": 27,
+      "wrong_to_other_wrong": 11,
+      "reference_macro_f1_matched": 0.7302040317886164,
+      "variant_macro_f1_matched": 0.7376169732330989,
+      "delta_macro_f1_matched": 0.007412941444482568,
+      "per_class": {
+        "akiec": {
+          "support": 24,
+          "reference_recall": 0.5,
+          "variant_recall": 0.4583333333333333,
+          "reference_f1": 0.5,
+          "variant_f1": 0.5
+        },
+        "bcc": {
+          "support": 69,
+          "reference_recall": 0.8260869565217391,
+          "variant_recall": 0.855072463768116,
+          "reference_f1": 0.8201438848920863,
+          "variant_f1": 0.8368794326241135
+        },
+        "bkl": {
+          "support": 104,
+          "reference_recall": 0.6442307692307693,
+          "variant_recall": 0.625,
+          "reference_f1": 0.6979166666666666,
+          "variant_f1": 0.6914893617021277
+        },
+        "df": {
+          "support": 11,
+          "reference_recall": 0.6363636363636364,
+          "variant_recall": 0.6363636363636364,
+          "reference_f1": 0.7,
+          "variant_f1": 0.7368421052631579
+        },
+        "mel": {
+          "support": 100,
+          "reference_recall": 0.48,
+          "variant_recall": 0.5,
+          "reference_f1": 0.5549132947976878,
+          "variant_f1": 0.5780346820809249
+        },
+        "nv": {
+          "support": 695,
+          "reference_recall": 0.9496402877697842,
+          "variant_recall": 0.9539568345323741,
+          "reference_f1": 0.9217877094972067,
+          "variant_f1": 0.9221140472878998
+        },
+        "vasc": {
+          "support": 23,
+          "reference_recall": 0.9565217391304348,
+          "variant_recall": 0.9565217391304348,
+          "reference_f1": 0.9166666666666666,
+          "variant_f1": 0.8979591836734694
+        }
+      }
+    },
+    "down": {
+      "requested": 1707,
+      "eligible": 1010,
+      "eligible_lesions": 775,
+      "excluded": {
+        "lesion_pixel_loss": 14,
+        "outside_image": 217,
+        "reference_fallback": 466
+      },
+      "prediction_changes": 65,
+      "regressions": 31,
+      "corrections": 23,
+      "wrong_to_other_wrong": 11,
+      "reference_macro_f1_matched": 0.7318415035827867,
+      "variant_macro_f1_matched": 0.6952393738237913,
+      "delta_macro_f1_matched": -0.03660212975899535,
+      "per_class": {
+        "akiec": {
+          "support": 20,
+          "reference_recall": 0.5,
+          "variant_recall": 0.45,
+          "reference_f1": 0.4878048780487805,
+          "variant_f1": 0.47368421052631576
+        },
+        "bcc": {
+          "support": 66,
+          "reference_recall": 0.803030303030303,
+          "variant_recall": 0.8333333333333334,
+          "reference_f1": 0.803030303030303,
+          "variant_f1": 0.8088235294117647
+        },
+        "bkl": {
+          "support": 100,
+          "reference_recall": 0.64,
+          "variant_recall": 0.65,
+          "reference_f1": 0.6918918918918919,
+          "variant_f1": 0.6632653061224489
+        },
+        "df": {
+          "support": 12,
+          "reference_recall": 0.75,
+          "variant_recall": 0.5,
+          "reference_f1": 0.782608695652174,
+          "variant_f1": 0.6
+        },
+        "mel": {
+          "support": 97,
+          "reference_recall": 0.4536082474226804,
+          "variant_recall": 0.4329896907216495,
+          "reference_f1": 0.5238095238095238,
+          "variant_f1": 0.509090909090909
+        },
+        "nv": {
+          "support": 693,
+          "reference_recall": 0.9466089466089466,
+          "variant_recall": 0.9393939393939394,
+          "reference_f1": 0.9207017543859649,
+          "variant_f1": 0.918194640338505
+        },
+        "vasc": {
+          "support": 22,
+          "reference_recall": 0.9545454545454546,
+          "variant_recall": 0.9545454545454546,
+          "reference_f1": 0.9130434782608695,
+          "variant_f1": 0.8936170212765957
+        }
+      }
+    },
+    "scale_0p9": {
+      "requested": 1707,
+      "eligible": 1203,
+      "eligible_lesions": 911,
+      "excluded": {
+        "lesion_pixel_loss": 38,
+        "reference_fallback": 466
+      },
+      "prediction_changes": 93,
+      "regressions": 42,
+      "corrections": 36,
+      "wrong_to_other_wrong": 15,
+      "reference_macro_f1_matched": 0.719761269424457,
+      "variant_macro_f1_matched": 0.7059539557865221,
+      "delta_macro_f1_matched": -0.01380731363793486,
+      "per_class": {
+        "akiec": {
+          "support": 29,
+          "reference_recall": 0.4827586206896552,
+          "variant_recall": 0.3793103448275862,
+          "reference_f1": 0.5,
+          "variant_f1": 0.41509433962264153
+        },
+        "bcc": {
+          "support": 73,
+          "reference_recall": 0.8082191780821918,
+          "variant_recall": 0.8767123287671232,
+          "reference_f1": 0.7814569536423841,
+          "variant_f1": 0.7950310559006211
+        },
+        "bkl": {
+          "support": 118,
+          "reference_recall": 0.6186440677966102,
+          "variant_recall": 0.635593220338983,
+          "reference_f1": 0.6728110599078341,
+          "variant_f1": 0.6666666666666666
+        },
+        "df": {
+          "support": 15,
+          "reference_recall": 0.6666666666666666,
+          "variant_recall": 0.6,
+          "reference_f1": 0.7142857142857143,
+          "variant_f1": 0.6923076923076923
+        },
+        "mel": {
+          "support": 122,
+          "reference_recall": 0.4672131147540984,
+          "variant_recall": 0.48360655737704916,
+          "reference_f1": 0.5352112676056338,
+          "variant_f1": 0.5412844036697247
+        },
+        "nv": {
+          "support": 823,
+          "reference_recall": 0.9441069258809235,
+          "variant_recall": 0.9307411907654921,
+          "reference_f1": 0.9178972238629651,
+          "variant_f1": 0.9146268656716418
+        },
+        "vasc": {
+          "support": 23,
+          "reference_recall": 0.9565217391304348,
+          "variant_recall": 0.9565217391304348,
+          "reference_f1": 0.9166666666666666,
+          "variant_f1": 0.9166666666666666
+        }
+      }
+    },
+    "scale_1p1": {
+      "requested": 1707,
+      "eligible": 853,
+      "eligible_lesions": 647,
+      "excluded": {
+        "outside_image": 388,
+        "reference_fallback": 466
+      },
+      "prediction_changes": 49,
+      "regressions": 18,
+      "corrections": 27,
+      "wrong_to_other_wrong": 4,
+      "reference_macro_f1_matched": 0.7214932642187559,
+      "variant_macro_f1_matched": 0.7379790162634096,
+      "delta_macro_f1_matched": 0.016485752044653634,
+      "per_class": {
+        "akiec": {
+          "support": 17,
+          "reference_recall": 0.5294117647058824,
+          "variant_recall": 0.5294117647058824,
+          "reference_f1": 0.5142857142857142,
+          "variant_f1": 0.5294117647058824
+        },
+        "bcc": {
+          "support": 62,
+          "reference_recall": 0.8225806451612904,
+          "variant_recall": 0.8709677419354839,
+          "reference_f1": 0.816,
+          "variant_f1": 0.8503937007874016
+        },
+        "bkl": {
+          "support": 88,
+          "reference_recall": 0.6363636363636364,
+          "variant_recall": 0.6590909090909091,
+          "reference_f1": 0.691358024691358,
+          "variant_f1": 0.7204968944099379
+        },
+        "df": {
+          "support": 6,
+          "reference_recall": 0.6666666666666666,
+          "variant_recall": 0.6666666666666666,
+          "reference_f1": 0.6666666666666666,
+          "variant_f1": 0.6666666666666666
+        },
+        "mel": {
+          "support": 88,
+          "reference_recall": 0.4659090909090909,
+          "variant_recall": 0.4772727272727273,
+          "reference_f1": 0.543046357615894,
+          "variant_f1": 0.5526315789473685
+        },
+        "nv": {
+          "support": 572,
+          "reference_recall": 0.9423076923076923,
+          "variant_recall": 0.9475524475524476,
+          "reference_f1": 0.914334181509754,
+          "variant_f1": 0.9194232400339271
+        },
+        "vasc": {
+          "support": 20,
+          "reference_recall": 0.95,
+          "variant_recall": 0.95,
+          "reference_f1": 0.9047619047619048,
+          "variant_f1": 0.926829268292683
+        }
+      }
+    }
+  },
+  "common_eligible_population": {
+    "n_images": 852,
+    "n_lesions": 646,
+    "left": {
+      "flips": 46,
+      "regressions": 19,
+      "corrections": 19,
+      "delta_macro_f1": -0.006157780352993969
+    },
+    "right": {
+      "flips": 60,
+      "regressions": 25,
+      "corrections": 24,
+      "delta_macro_f1": 0.010912137880290995
+    },
+    "up": {
+      "flips": 56,
+      "regressions": 20,
+      "corrections": 26,
+      "delta_macro_f1": 0.028070102272502062
+    },
+    "down": {
+      "flips": 57,
+      "regressions": 27,
+      "corrections": 20,
+      "delta_macro_f1": -0.013011492695617854
+    },
+    "scale_0p9": {
+      "flips": 64,
+      "regressions": 28,
+      "corrections": 26,
+      "delta_macro_f1": -0.008098531136504272
+    },
+    "scale_1p1": {
+      "flips": 49,
+      "regressions": 18,
+      "corrections": 27,
+      "delta_macro_f1": 0.016509851138559295
+    }
+  },
+  "fixed_parameters": {
+    "baseline_roi_margin": 0.15,
+    "position_shift_fraction_of_crop_dimension": 0.05,
+    "scale_factors": [
+      0.9,
+      1.1
+    ],
+    "variant_eligibility": "ROI only; inside image; 100% reference-mask foreground retained",
+    "preprocessing": "RGB; PIL resize to 224x224; default JPEG; ConvNeXt weights transforms",
+    "training": "Frozen scaled_ce classifier; no training during evaluation"
+  },
+  "limitations": [
+    "Selected-checkpoint development-fold inference, not independent test/clinical validation.",
+    "Matched-only variant comparisons have different eligible image sets.",
+    "Use common_eligible_population for direct comparisons across all six variants.",
+    "Changes to crop size alter lesion scale and surrounding context together.",
+    "Multiple variants per image are not independent observations; group by lesion in later analyses.",
+    "No causal claim follows from these artificial input perturbations.",
+    "Raw logit margins and probabilities are not directly comparable across different training loss configurations."
+  ],
+  "exact_reference_predictions_reproduced": 1707,
+  "model": "scaled_ce",
+  "checkpoint": "checkpoints/convnext_tiny_roi_scaled_ce_s30_seed123_fold1_best.pt",
+  "checkpoint_sha256": "a1b79b248e199a32ef178656445817c28d7d875ad7eed8b41cd4beb68c7d7ea3",
+  "preflight": false,
+  "geometry_eligibility_verified": true
+}

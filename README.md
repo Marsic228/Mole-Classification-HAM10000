@@ -12,7 +12,7 @@ Diploma research project for seven-class classification of dermatoscopic skin-le
 - **Primary metric:** macro F1. Also report accuracy, per-class precision/recall/F1, confusion matrices and fold variability.
 - **Test policy:** the old exposed test split is historical evidence only; do not use it to select models or claim independent final validation.
 
-### Development results (D26 documentation update: 19 November 2026)
+### Development results (D28 closeout: 30 November 2026)
 
 | System | Metric type | Macro F1 | Accuracy |
 |---|---|---:|---:|
@@ -36,13 +36,13 @@ The following is the agreed **execution order**, not a claim that later methods 
 |---|---|---|
 | **1. Reproducibility audit** | Freeze folds, environments, model/preprocessing details and evaluation | **Checkpoint-replay milestone reached:** 15/15 saved fold checkpoints reproduced metrics within the declared 0.003 tolerance. End-to-end retraining, a clean-machine rebuild and external validation remain unverified. |
 | **2. Long-tail methods** | Natural CE, Balanced Softmax, LDAM | **Initial comparisons complete.** CE remains the control. Balanced Softmax and LDAM were rejected as replacements under their tested configurations. See D19–D21 in the experiment history. |
-| **3. ROI / segmentation** | Test lesion-centered preprocessing | **Reference and automatic ROI evaluated (D22–D27):** SmallUNet Dice 0.913393 ± 0.003422; D23 predicted ROI macro F1 0.742623 ± 0.027058 versus reference ROI 0.751194 ± 0.017390. LCC filtering and D26 random 10–20% training-margin jitter rejected as improvements. D27 confirms sensitivity to controlled ROI geometry changes; no alternative crop rule accepted. Inference cost, calibration and external validation remain unresolved. |
+| **3. ROI / segmentation** | Test lesion-centered preprocessing | **Reference and automatic ROI evaluated (D22–D28):** SmallUNet Dice 0.913393 ± 0.003422; D23 predicted ROI macro F1 0.742623 ± 0.027058 versus reference ROI 0.751194 ± 0.017390. LCC filtering, D26 training-margin jitter and D28 Scaled CE/LDAM replacements rejected under their tested protocols. D27 confirms geometry sensitivity. D29 requires a separate leakage-safe feasibility review; D30 and conditional D31 precede optional mixed ROI and subsequent supervised contrastive learning. Inference cost, calibration and external validation remain unresolved. |
 | **4. Supervised Contrastive Learning** | Test improvements in learned representations | **Planned.** Account for positive pairs and RTX 2060 6-GB / batch-8 limits. |
 | **5. Systematic experiment analysis** | Compare comparable experiments, errors and complementarity | **Planned synthesis.** Gather per-fold, per-class and matched-ID OOF evidence throughout earlier stages; do the comprehensive analysis before final selection. Do not mix pooled OOF macro F1 with five-fold means. |
 | **6. Final ensemble selection** | Choose a defensible standalone or ensemble model | **Planned.** ConvNeXt v17 + PanDerm partial4, 50/50, has development-only pooled matched OOF macro F1 **0.7621**; it is a candidate, not an independently validated final model. Consider error diversity, minority classes and inference cost. |
 | **7. Independent evaluation and application** | Assess generalization and build a research prototype | **Planned.** Seek non-overlapping external data, study domain shift, calibration and unsupported/OOD inputs. No clinical diagnosis claim. |
 
-**Current decision (D27 verification, 25 November 2026):** retain the original predicted-mask preprocessing; reject largest-connected-component (LCC) filtering as default and random 10–20% training-margin jitter as an improvement over D26’s JPEG-matched fixed15 control. Preserve the natural-CE control, D22 ROI development candidate, historical v17 standalone reference and existing ensemble-candidate status. D27 tests artificial position/scale perturbations at inference; no alternative crop rule was accepted. No additional training is authorized by this update. See [D27 in the canonical history](docs/research/Diploma_Experiment_History.md#d27-reference-roi-geometry-sensitivity--local-evidence-verified--exploratory).
+**Current decision (D28 closeout, 30 November 2026):** reject Scaled CE and ROI LDAM as replacements for ordinary CE under the tested protocol. Retain the original predicted-mask preprocessing and the earlier LCC and training-margin-jitter rejections. LDAM's reduced artificial-geometry flip rate relative to Scaled CE is exploratory; its comparison with ordinary CE does not establish superior robustness. D22, historical v17 and the ensemble retain their existing development-only status. Next: D29 predicted-mask ROI + natural sampling/ordinary CE, subject to a separate leakage-safe feasibility review; D30 reference-mask ROI + original WRS/Focal; D31 predicted ROI + WRS/Focal conditional; mixed ROI optional; subsequently supervised contrastive learning. This closeout implements none of those experiments. See [D28](docs/research/Diploma_Experiment_History.md#d28-roi-loss-scaling-and-class-dependent-margins--verified--rejected-as-ce-replacements).
 
 ## Stage 3 — Mask-assisted ROI feasibility (24 October 2026)
 
@@ -104,6 +104,22 @@ Five-fold verification reconciled **8,530/8,530 baseline class predictions** wit
 Small baseline top-two logit margins are strongly associated with instability: **95.15% of unstable images** lie in their own fold's lowest margin quartile. Most minority classes are more sensitive than nv, with vasc an exception. The minority-versus-nv OR falls from **4.36** with fold adjustment to **1.20** after adding log1p margin and baseline correctness (lesion-cluster 95% interval **0.887–1.631**). This is association, not causation; increasing minority-class margins and reconsidering LDAM in a future controlled ROI experiment remain hypotheses. No alternative crop rule was accepted. Artificial crop changes differ from actual segmentation errors, and these selected-checkpoint development results provide no independent test validation.
 
 Exact populations, five-fold metrics, statistical specifications, target discrepancies and links to all 15 original numerical artifacts are in [D27 in the experiment history](docs/research/Diploma_Experiment_History.md#d27-reference-roi-geometry-sensitivity--local-evidence-verified--exploratory).
+
+## Stage 3 — ROI loss scaling and margins (D28)
+
+All three models were trained on reference-mask ROI with natural sampling; the new arms use Scaled CE (`s=30,m=0`) and LDAM (`s=30,max_m=0.5`, inverse-fourth-root training-fold class counts, no DRW). Evaluation reuses fixed reference/predicted crops and the five canonical folds.
+
+| Loss | Predicted ROI fold-mean F1 ± sample SD | Pooled OOF F1 | Pooled OOF accuracy |
+|---|---:|---:|---:|
+| Ordinary CE | 0.742623 ± 0.027058 | 0.743661 | 0.850879 |
+| Scaled CE | 0.732553 ± 0.028655 | 0.735433 | 0.845487 |
+| LDAM | 0.727829 ± 0.025098 | 0.730172 | 0.842438 |
+
+Paired 10,000-replicate lesion-bootstrap 95% intervals for predicted-ROI fold-mean F1 differences are Scaled CE−CE **−0.010069 [−0.028072, +0.007297]**, LDAM−CE **−0.014794 [−0.032680, +0.002643]**, and LDAM−Scaled CE **−0.004724 [−0.022198, +0.013596]**. These do not establish statistically resolved classification degradation or equivalence; the decision rejects replacement because neither candidate improves the tested development protocol.
+
+On identical common geometry support (4,205 images, 25,230 perturbations/model), CE/Scaled CE/LDAM produce **1,453 / 1,629 / 1,442 flips**. LDAM−Scaled CE flip-rate difference is **−0.741 percentage points [−1.366, −0.110]**; LDAM−CE is **−0.044 [−0.649, +0.550]**. Flips include corrections and wrong-to-wrong changes. Artificial reference-mask perturbations and conditional development bootstrap intervals provide no independent validation or general superiority claim.
+
+Reproduce verification and aggregation without inference: `python -B -m evaluation.aggregate_roi_loss` (existing outputs are protected; use `--output reports/roi_loss/<new-name>.json` for a rerun). [Aggregate metrics, coverage, methods and intervals](reports/roi_loss/d28_aggregate.json); [verification and exact publication candidates](reports/roi_loss/D28_PUBLICATION.md).
 
 ## Project structure
 
