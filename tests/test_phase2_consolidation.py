@@ -352,7 +352,7 @@ class DeviceAndContractTests(unittest.TestCase):
         expected={
             "evaluation.compare_predicted_roi":{"fold","checkpoint","reference_root","predicted_root","reference_report","output_root","device","dry_run","help"},
             "evaluation.export_predicted_roi":{"fold","checkpoint","image_root","output_root","device","dry_run","help"},
-            "experiments.segmentation.train":{"fold","image_root","mask_mapping","mask_archive","output_root","device","dry_run","help"},
+            "experiments.segmentation.train":{"fold","pair","preflight","num_workers","image_root","mask_mapping","mask_archive","output_root","device","dry_run","help"},
         }
         for name,arguments in expected.items():
             module=importlib.import_module(name)
@@ -360,6 +360,28 @@ class DeviceAndContractTests(unittest.TestCase):
             with patch.object(torch.cuda,"is_available",return_value=False):
                 self.assertEqual(module.select_device("auto").type,"cpu")
                 with self.assertRaises(ValueError): module.select_device("cuda")
+
+    def test_segmentation_fold_and_pair_arguments(self):
+        from experiments.segmentation.train import parser
+        cli = parser()
+        fold = cli.parse_args(["--fold", "1"])
+        self.assertEqual((fold.fold, fold.pair, fold.preflight, fold.num_workers),
+                         (1, None, False, 0))
+        for workers in (0, 2, 4):
+            with self.subTest(workers=workers):
+                args = cli.parse_args(["--pair", "5", "2", "--num-workers", str(workers), "--preflight"])
+                self.assertEqual((args.fold, args.pair, args.preflight, args.num_workers),
+                                 (None, [5, 2], True, workers))
+
+    def test_segmentation_rejects_invalid_arguments(self):
+        from experiments.segmentation.train import parser
+        cli = parser()
+        for argv in ([], ["--fold", "1", "--pair", "2", "3"], ["--fold", "0"],
+                     ["--pair", "1", "6"], ["--pair", "2"], ["--pair", "1", "2", "3"],
+                     ["--fold", "1", "--num-workers", "1"]):
+            with self.subTest(argv=argv), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                cli.parse_args(argv)
+            self.assertEqual(error.exception.code, 2)
 
     def test_original_training_and_export_family_differences(self):
         import re

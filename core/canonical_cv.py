@@ -127,6 +127,63 @@ def get_fold_metadata(fold_number: int, csv_path=DEFAULT_CSV,
     return train, validation
 
 
+def get_pairwise_metadata(fold_a, fold_b):
+    from sklearn.model_selection import StratifiedGroupKFold
+
+    if fold_a == fold_b or not {fold_a, fold_b} <= set(range(1, 6)):
+        raise ValueError("Expected two distinct canonical folds (1..5)")
+
+    assignments, _ = verified_assignments()
+    meta = check_against_metadata(assignments)
+
+    meta["canonical_fold"] = meta["image_id"].map(
+        lambda image_id: assignments[image_id]["fold"]
+    )
+
+    is_excluded = meta["canonical_fold"].isin([fold_a, fold_b])
+
+    excluded = meta.loc[is_excluded].copy()
+
+    pool = (
+        meta.loc[~is_excluded]
+        .sort_values("image_id")
+        .reset_index(drop=True)
+    )
+
+    splitter = StratifiedGroupKFold(
+        n_splits=5,
+        shuffle=True,
+        random_state=123
+    )
+
+    train_idx, val_idx = next(
+        splitter.split(
+            pool,
+            pool["dx"],
+            groups=pool["lesion_id"]
+        )
+    )
+
+    train = pool.iloc[train_idx].copy()
+    val = pool.iloc[val_idx].copy()
+
+    parts = (train, val, excluded)
+
+    for i, left in enumerate(parts):
+        for right in parts[i + 1:]:
+            if set(left["lesion_id"]) & set(right["lesion_id"]):
+                raise ValueError("Lesion leakage in pairwise split")
+
+    if sum(len(part) for part in parts) != len(meta):
+        raise ValueError("Pairwise split does not cover the development pool")
+
+    if any(set(part["dx"]) != set(CLASS_ORDER) for part in (train, val)):
+        raise ValueError("Missing class in segmentation training/validation")
+
+    return train, val, excluded
+
+
+
 def freeze(args):
     source = Path(args.source)
     origin_manifest = Path(args.origin_manifest)

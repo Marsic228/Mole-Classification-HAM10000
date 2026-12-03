@@ -1,0 +1,17 @@
+{
+  "provenance": {
+    "experiment": "D29",
+    "excluded_folds": [
+      1,
+      5
+    ],
+    "pairwise_sha256": "0721e87bd9559bf22fbbfcb401afb7e403da33638578f2052f0c5bb6c67ca00e",
+    "canonical_sha256": "a55ff247594caa882a0cd3c45daabaa056fa864bdba850bfb172b6a3b0a67248"
+  },
+  "preflight": false,
+  "max_epochs": 12,
+  "best_epoch": 12,
+  "best_dice": 0.9071608693775488,
+  "checkpoint_sha256": "a351e62900c53f80263f4fad2e831b73bb3a7fe4e160b51e23268d1f65b86e7f",
+  "num_workers": 4
+}

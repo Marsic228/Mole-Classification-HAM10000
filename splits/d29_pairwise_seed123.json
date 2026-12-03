@@ -1,0 +1,9 @@
+{
+  "seed": 123,
+  "inner_n_splits": 5,
+  "n_pairs": 10,
+  "n_rows": 85300,
+  "sklearn_version": "1.9.0",
+  "canonical_sha256": "a55ff247594caa882a0cd3c45daabaa056fa864bdba850bfb172b6a3b0a67248",
+  "pairwise_sha256": "0721e87bd9559bf22fbbfcb401afb7e403da33638578f2052f0c5bb6c67ca00e"
+}

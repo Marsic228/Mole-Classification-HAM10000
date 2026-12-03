@@ -2,8 +2,8 @@
 
 **Canonical experiment archive**  
 **Reconstructed:** 2026-10-07; **evidence reconciliation + local static and preflight audits:** 2026-10-14 (GitHub `4088b9d`; bulk audit 16:50:35Z; reproducibility preflight 17:14:34Z)  
-**Most recent experiment entry:** D27, independently checked for publication preparation on 2026-11-25 (five-fold reference-ROI geometry sensitivity; no alternative crop rule accepted). D26 retains its 2026-11-19 review, D23–D25 their 2026-11-05 reconciliation, and historical entries their original labels and dates. Documentation review dates do not authenticate training execution dates.
-**Repository:** `Marsic228/Mole-Classification-HAM10000`
+**Most recent experiment entry.** D29 closed on 2026-12-03. Predicted-ROI training did not improve mean macro F1 over D22/D23 on matched development folds. Publication is pending. Historical entries retain their original evidence labels and dates.
+**Registry base for the D29 update.** Commit `30277c2`.
 
 ## Quick navigation
 
@@ -12,6 +12,7 @@
 - [D25: largest-component filtering rejected as default](#d25-largest-connected-component-filtering--rejected-as-default)
 - [D26: JPEG-matched training-margin jitter did not improve predicted-mask F1](#d26-roi-training-margin-jitter--local-evidence-verified--rejected-as-improvement)
 - [D27: controlled reference-ROI geometry sensitivity and logit margins](#d27-reference-roi-geometry-sensitivity--local-evidence-verified--exploratory)
+- [D29: pairwise-excluded predicted ROI training](#d29-predicted-roi-training-with-pairwise-exclusion--local-evidence-verified--not-adopted)
 
 These links point to entries in this registry; they do not duplicate model status or metrics. For current decisions, check dated revisions and later supplements in the linked sections.
 
@@ -33,7 +34,7 @@ This file is the permanent experiment registry for the diploma project. Unlike `
 
 ### Evidence labels
 
-- **GITHUB-VERIFIED** — exact values recovered from committed JSON reports/code in `Marsic228/Mole-Classification`.
+- **GITHUB-VERIFIED** — exact values recovered from committed JSON reports and code in this repository.
 - **CHAT-VERIFIED** — exact values/results recovered from AI + English Project conversations or terminal output. This label describes the source status *at the time of the original entry*; later GitHub archiving is recorded in the 2026-10-14 evidence reconciliation.
 - **LEGACY-HISTORICAL** — real project experiment, but it used the older train/validation/test workflow and is **not directly comparable** to the current lesion-safe 5-fold protocol.
 - **PARTIAL** — experiment is known, but some exact values/configuration details still need recovery.
@@ -1314,6 +1315,70 @@ Geometry common coverage by true class is **104/286 akiec, 278/428 bcc, 420/929 
 
 ---
 
+## D29. Predicted ROI training with pairwise exclusion — LOCAL EVIDENCE VERIFIED / NOT ADOPTED
+
+**Verification, 2026-12-03.** The read-only audit independently rebuilt all 20 fold-level metric sets and all four pooled out-of-fold (OOF) metric sets from per-image predictions. Accuracy, confusion matrices, per-class precision, recall, F1 and support, fold means and sample SDs agreed with the evaluation JSONs within 1e-14. All 8,530 image IDs and labels matched the historical paired D22/D23 evidence in their canonical folds. Each of the 6,349 lesions occurred in one validation fold. The audit reproduced all ten frozen pair memberships, verified zero lesion overlap among fitting, selection and exclusion sets, loaded all 20 selected checkpoints, and verified their hashes and selected epochs against the reports. All 34,120 training crops matched their manifest paths, generating checkpoints and byte hashes and decoded as 224 by 224 RGB JPEGs. Prediction metrics were recomputed from saved labels. Inference and model training were not repeated.
+
+**Hypothesis and matched control:** train ConvNeXt on automatic predicted-mask crops instead of D22 reference-mask crops to reduce training/inference crop mismatch. Compare primary reference-selected checkpoints with D22 (reference inputs) and D23 (predicted inputs) on the same canonical validation membership and intended historical crop trees. Keep ordinary CE, natural sampling, fixed 15% crop margin/fallback rules, pretrained ConvNeXt-Tiny, last five feature modules and classifier trainable, batch 8, Adam LR 1e-4, CutMix alpha=1/p=0.5, EMA 0.999, CUDA AMP, one-epoch warmup from 1e-5, cosine T_max=15/eta_min=1e-6, maximum 15 epochs, patience 4 and seed 123. Primary checkpoint and stopping criterion: reference-ROI macro F1. Secondary checkpoint: maximum predicted-ROI macro F1 over the same observed trajectory, without influencing stopping; not a separate training experiment or independent validation set. A dedicated PyTorch generator isolates the added validation loader's CPU RNG consumption; it does not guarantee deterministic retraining.
+
+**Leakage-safe design:** for each unordered pair of excluded outer folds (10 models), fit SmallUNet only on an inner lesion-group training split of the remaining three folds; use the other inner split for checkpoint selection (`StratifiedGroupKFold`, 5 splits, seed 123, first split; approximately 80/20). Neither excluded fold enters fitting or selection. For classifier validation fold a, use the model excluding a and b to generate crops for classifier training fold b, and vice versa. This prevents training crops from carrying segmentation-model exposure to the classifier's held-out lesions; also excludes the crop's own lesions from segmenter fitting/selection. Do not reuse pooled historical OOF masks across classifier outer folds without this provenance check. Pairwise CSV has 85,300 rows (8,530 × 10); reported SHA256 `0721e87bd9559bf22fbbfcb401afb7e403da33638578f2052f0c5bb6c67ca00e`. Canonical CSV SHA256 `a55ff247594caa882a0cd3c45daabaa056fa864bdba850bfb172b6a3b0a67248`.
+
+**Segmentation:** SmallUNet 192×256 (H×W), batch 4, Adam LR 1e-3, BCE + soft Dice, threshold 0.5, max 12 epochs, patience 4, Dice min improvement 1e-4. Four DataLoader workers used for all 10 production runs after isolated one-epoch worker preflights (0/2/4 workers: 5.43/2.08/1.27 minutes; Dice 0.8044/0.7767/0.8040). Exact cause of preflight score differences unverified. Production total approximately 145 minutes as reported in session; internal validation sets overlap across pairs and Dice is not independent end-to-end performance.
+
+| Excluded pair | Best epoch | Internal validation Dice (rounded logs) |
+|---|---:|---:|
+| 1–2 | 9 | 0.8980 |
+| 1–3 | 7 | 0.8948 |
+| 1–4 | 11 | 0.9039 |
+| 1–5 | 12 | 0.9072 |
+| 2–3 | 9 | 0.9014 |
+| 2–4 | 10 | 0.9044 |
+| 2–5 | 12 | 0.9103 |
+| 3–4 | 11 | 0.9106 |
+| 3–5 | 10 | 0.9152 |
+| 4–5 | 11 | 0.9104 |
+
+**Training ROI export:** same predicted-mask resize/threshold, fixed-margin crop, fallbacks and 224×224 JPEG output mechanism as D23. Ten verified pairwise checkpoints generated 34,120 crops (4 × 8,530), fold counts 6,823/6,824/6,824/6,825/6,824. Manifest records image ID, generating pair, target fold, relative path, status, checkpoint SHA256 and crop SHA256. Reported manifest SHA256 `71f81617c7826c55f43cfae84d6381cb9ab7b12d8277558918061144cd948586`. Local plan and export verification reported exact path set, provenance/identity, image hashes and JPEG decoding (224×224 RGB) PASS. Status counts: roi 24,318 (71.27%), fallback_large_crop 8,416, fallback_large_area 645, fallback_edge 732, fallback_empty 9. Hash checks establish byte identity relative to trusted manifest, not independent semantic verification of segmentation/crop correctness. Pair 4–5 ROI acceptance 65.14% despite Dice 0.9104 on its different internal validation set; do not infer a direct correlation.
+
+**Classifier execution and verification:** all five dry runs and isolated one-epoch fold-1 preflight passed. Preflight reference/predicted F1 0.4059/0.4044; both checkpoint state tensors identical for the same selected epoch. Five production runs finished 50 epochs in 66.8 minutes (14.7/12.1/13.4/12.0/14.6 minutes). All ten selected checkpoints passed local history/summary/provenance checks and strict model loading. Replay of both checkpoints on both input trees (20 passes) matches saved F1 to six decimals in the reported logs; evaluator tolerance 0.003. Evaluation preflight fold 1 used different selected epochs, followed by five saved CSV/JSON pairs and read-only aggregation except new summary output. No extra training during evaluation.
+
+| Fold | D23 predicted | D29 primary ref | D29 primary pred | D29 secondary ref | D29 secondary pred | Epoch primary / secondary |
+|---|---:|---:|---:|---:|---:|---|
+| 1 | 0.788229 | 0.763061 | 0.768805 | 0.762598 | 0.775645 | 7 / 6 |
+| 2 | 0.724227 | 0.719520 | 0.726540 | 0.719520 | 0.726540 | 5 / 5 |
+| 3 | 0.742961 | 0.755133 | 0.748735 | 0.755133 | 0.748735 | 6 / 6 |
+| 4 | 0.736932 | 0.729753 | 0.724559 | 0.729753 | 0.724559 | 5 / 5 |
+| 5 | 0.720765 | 0.724902 | 0.731776 | 0.724902 | 0.731776 | 7 / 7 |
+
+| Checkpoint / input | CV macro F1 mean ± sample SD | Pooled OOF F1 | Pooled accuracy |
+|---|---:|---:|---:|
+| D22 reference baseline | 0.751194 ± 0.017390 | 0.752872 | 0.854865 |
+| D23 predicted baseline | 0.742623 ± 0.027058 | 0.743661 | 0.850879 |
+| D29 reference / reference | 0.738474 ± 0.019375 | 0.739563 | 0.850528 |
+| D29 reference / predicted | 0.740083 ± 0.018663 | 0.741433 | 0.851348 |
+| D29 predicted / reference | 0.738381 ± 0.019229 | 0.739648 | 0.849707 |
+| D29 predicted / predicted | 0.741451 ± 0.021352 | 0.742983 | 0.851583 |
+
+| Pooled predicted-input class F1 | D23 (D28 CE control) | D29 primary | D29 secondary |
+|---|---:|---:|---:|
+| akiec | 0.682310 | 0.645045 | 0.641577 |
+| bcc | 0.786517 | 0.780158 | 0.781921 |
+| bkl | 0.713004 | 0.714691 | 0.714937 |
+| df | 0.638037 | 0.646341 | 0.654545 |
+| mel | 0.608026 | 0.619202 | 0.621359 |
+| nv | 0.926169 | 0.927449 | 0.927166 |
+| vasc | 0.851563 | 0.857143 | 0.859375 |
+
+**Interpretation:** D29 primary reference mean −0.012720 vs D22; primary predicted mean −0.002540 vs D23 (3/5 folds improve); secondary predicted mean −0.001172 vs D23. Secondary selection adds +0.001368 over primary predicted mean, entirely attributable to different selected epoch in Fold 1. Primary predicted-minus-reference mean changes from D23 −0.008571 to D29 +0.001609; absolute difference of fold means narrows, and mean absolute within-fold gap decreases from 0.013035 to 0.006246, but reference performance also falls. Primary predicted fold SD 0.018663 vs D23 0.027058. These are descriptive differences, not statistical proof of robustness/generalization. Pooled melanoma correct predictions 574/973 primary predicted, 576/973 secondary predicted vs 553/973 D23; corresponding secondary recall 0.591984, 306 melanoma images predicted as nv. Pooled mel F1 improves numerically but akiec and bcc F1 decline. The result is a class trade-off, not a universal improvement. No uncertainty interval or equivalence test performed. No clinical inference.
+
+**Limits:** 10 pairwise segmenters fit fewer images than D23 segmenters (roughly 4,094 vs 6,823); resulting training crops need not match the validation crop distribution. Historical predicted validation crops were produced by segmenters selected on that outer validation fold; classification results are selected-checkpoint development evidence, not independent end-to-end testing. Historical validation crop byte identity remains unconfirmed. Secondary selection on the same validation lesions can be optimistic; no full predicted-based stopping experiment was run. Exact full-run environment lock, independent training reproduction, inference cost, calibration, external validation and clinical safety remain open.
+
+**Decision (closeout recommendation):** D29 does not support the performance-improvement hypothesis under the tested protocol. Do not adopt it as replacement for D22/D23 ordinary CE fixed15. Preserve the smaller mean crop-type gap and descriptive melanoma improvement as research evidence, not demonstrated generalization. No further D29 training required. Next: finish publication review, then read-only D30 feasibility (matched full-image WRS/Focal control and reference-ROI WRS/Focal protocol; no training approval implied).
+
+**Evidence paths.** Split definitions and fingerprints are in `core/canonical_cv.py`, `core/d29_splits.py` and `splits/d29_pairwise_seed123.{csv,json}`. The run sources are `experiments/segmentation/train.py`, `evaluation/export_d29_training_roi.py`, `experiments/convnext/convnext_tiny_cv_train_roi_d29.py` and `evaluation/evaluate_d29.py`. The ten pairwise report directories are under `reports/segmentation/`, alongside `d29_roi_export_v1/manifest.csv`. The five classifier training histories and best summaries share the prefix `reports/convnext_tiny_natural_ce_predicted_roi_d29_seed123_fold`. The prediction tables, fold metrics and pooled summary are in `reports/d29_evaluation/`. The 50 standalone epoch reports duplicate entries in the five histories.
+
+---
+
 # 7. Inference / stability experiments
 
 ## E1. Horizontal-flip TTA — CLOSED
@@ -1537,6 +1602,8 @@ Selected order:
 6. **Selection/evaluation → product:** fair matched development comparison of standalone/ensembles; independent appropriately disjoint external data with no tuning; calibration/OOD and domain-gap checks; then organized local and GitHub files, reproducible README, and app. Begin cleanup/version-control hygiene as soon as reproducibility is locked, even while research continues.
 
 ## Confirmed seven-stage research roadmap — 2026-10-15 (current execution order)
+
+**2026-12-03 roadmap update.** D29 is complete. D22/D23 remain the ordinary-CE, fixed-margin reference for Stage 3. After publication, the next planned step is a read-only D30 assessment of matched full-image and reference-ROI WRS/Focal controls. D31 and mixed-ROI training remain conditional.
 
 **Decision (user-confirmed):** Preserve the 2026-10-12 expanded-research direction but make the **execution order** explicit. This section supersedes older *pending-step ordering*, not completed measurements, rejected experiments or their source provenance. The early-stage reproducibility audit and existing matched OOF ensemble are evidence milestones, not proof of end-to-end training determinism or independent generalization.
 

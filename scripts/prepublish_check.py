@@ -9,6 +9,7 @@ No automatic redaction, staging, commits, file writes or remote operations.
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import re
@@ -18,6 +19,14 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_TEXT_BYTES = 2 * 1024 * 1024  # Oversized files require a separate human review.
+REVIEWED_OVERSIZED = {
+    "splits/d29_pairwise_seed123.csv": (
+        4_095_279, "0721e87bd9559bf22fbbfcb401afb7e403da33638578f2052f0c5bb6c67ca00e",
+    ),
+    "reports/segmentation/d29_roi_export_v1/manifest.csv": (
+        8_104_120, "71f81617c7826c55f43cfae84d6381cb9ab7b12d8277558918061144cd948586",
+    ),
+}
 
 BLOCKED_DIRS = {
     "data", "images", "checkpoints", "venv", ".venv", "panderm",
@@ -197,7 +206,9 @@ def main() -> int:
             kind, size = sizes[sha]
             if kind != "blob":
                 failures.append((path, 0, "non-blob Git object"))
-            elif size > MAX_TEXT_BYTES:
+            elif path in REVIEWED_OVERSIZED and size != REVIEWED_OVERSIZED[path][0]:
+                failures.append((path, 0, "reviewed blob size mismatch"))
+            elif size > MAX_TEXT_BYTES and path not in REVIEWED_OVERSIZED:
                 failures.append((path, 0, f"file exceeds {MAX_TEXT_BYTES} byte review limit"))
             else:
                 accepted.append((path, sha))
@@ -205,6 +216,8 @@ def main() -> int:
         checked_bytes = 0
         for path, sha in accepted:
             data = blobs[sha]
+            if path in REVIEWED_OVERSIZED and hashlib.sha256(data).hexdigest() != REVIEWED_OVERSIZED[path][1]:
+                failures.append((path, 0, "reviewed blob SHA256 mismatch"))
             checked_bytes += len(data)
             failures.extend((path, line, label) for line, label in inspect_text(data, path))
         # Fail closed if the staged selection changed while scanning.

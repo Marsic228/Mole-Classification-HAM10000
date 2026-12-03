@@ -1,0 +1,98 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 0.6556150253277961,
+    "n_images": 1024,
+    "mean_dice": 0.8239409018115111,
+    "mean_iou": 0.7328075478271785,
+    "empty_predictions": 3
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.4496243735770802,
+    "n_images": 1024,
+    "mean_dice": 0.8536082795653783,
+    "mean_iou": 0.7762780357750216,
+    "empty_predictions": 3
+  },
+  {
+    "epoch": 3,
+    "train_loss": 0.35260463547112597,
+    "n_images": 1024,
+    "mean_dice": 0.8803447326317837,
+    "mean_iou": 0.8068661900406369,
+    "empty_predictions": 1
+  },
+  {
+    "epoch": 4,
+    "train_loss": 0.31024798825856353,
+    "n_images": 1024,
+    "mean_dice": 0.8897965318709566,
+    "mean_iou": 0.8223275723890424,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 5,
+    "train_loss": 0.28796978600224926,
+    "n_images": 1024,
+    "mean_dice": 0.9004487920465181,
+    "mean_iou": 0.8378113255530479,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 6,
+    "train_loss": 0.27882996985154673,
+    "n_images": 1024,
+    "mean_dice": 0.8840831137204077,
+    "mean_iou": 0.8137732720242639,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 7,
+    "train_loss": 0.2650253316019009,
+    "n_images": 1024,
+    "mean_dice": 0.9111796040306217,
+    "mean_iou": 0.852755721707581,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 8,
+    "train_loss": 0.2654437507813479,
+    "n_images": 1024,
+    "mean_dice": 0.9025057075004952,
+    "mean_iou": 0.8427583672619221,
+    "empty_predictions": 2
+  },
+  {
+    "epoch": 9,
+    "train_loss": 0.25548053618009114,
+    "n_images": 1024,
+    "mean_dice": 0.9069143224660365,
+    "mean_iou": 0.8486209781876823,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 10,
+    "train_loss": 0.24834350078322565,
+    "n_images": 1024,
+    "mean_dice": 0.9152071094722487,
+    "mean_iou": 0.859182501284522,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 11,
+    "train_loss": 0.24276873001280097,
+    "n_images": 1024,
+    "mean_dice": 0.9078572852995421,
+    "mean_iou": 0.8485287109142519,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 12,
+    "train_loss": 0.23868818950539517,
+    "n_images": 1024,
+    "mean_dice": 0.9142736794892699,
+    "mean_iou": 0.8596403270421433,
+    "empty_predictions": 0
+  }
+]

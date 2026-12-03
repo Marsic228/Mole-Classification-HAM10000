@@ -22,6 +22,8 @@ REPORTS = ROOT / "reports"
 OUTPUT_README = REPORTS / "README.md"
 OUTPUT_MANIFEST = REPORTS / "MANIFEST.csv"
 FOLD_RE = re.compile(r"_fold(\d+)(?=_|$)", re.IGNORECASE)
+D29_PAIR_RE = re.compile(r"small_unet_d29_pair([1-5])_([1-5])_seed123")
+D29_EVALUATION_FOLD_RE = re.compile(r"fold([1-5])\.(csv|json)")
 
 
 def tracked_reports() -> list[Path]:
@@ -68,11 +70,25 @@ def segmentation_report_for(path: Path) -> tuple[str, str, str] | None:
             "phase2_verification", "", "verification documentation"),
         "phase2_verification/retention_manifest.json": (
             "phase2_verification", "", "retention inventory"),
+        "d29_roi_export_v1/manifest.csv": (
+            "d29_roi_export_v1", "", "training ROI export manifest"),
     }
     if relative.as_posix() in root_reports:
         return root_reports[relative.as_posix()]
 
-    parent = re.fullmatch(r"small_unet_fold([1-5])_seed123", relative.parent.as_posix())
+    directory = relative.parent.as_posix()
+    pair = D29_PAIR_RE.fullmatch(directory)
+    if pair:
+        pair_reports = {
+            "best_validation_per_image.csv": "pairwise selected-validation Dice/IoU",
+            "history.json": "pairwise segmentation training history",
+            "run_summary.json": "pairwise segmentation run summary",
+        }
+        if pair.group(1) >= pair.group(2) or path.name not in pair_reports:
+            raise ValueError(f"Unrecognized segmentation report: {relative}")
+        return directory, "", pair_reports[path.name]
+
+    parent = re.fullmatch(r"small_unet_fold([1-5])_seed123", directory)
     if not parent:
         raise ValueError(f"Unrecognized segmentation report: {relative}")
     fold = parent.group(1)
@@ -114,6 +130,15 @@ def run_for(path: Path, known_runs: list[str]) -> tuple[str, str, str]:
     segmentation = segmentation_report_for(path)
     if segmentation is not None:
         return segmentation
+    if path.parent == REPORTS / "d29_evaluation":
+        if path.name == "summary.json":
+            return "d29_evaluation", "", "five-fold evaluation summary"
+        match = D29_EVALUATION_FOLD_RE.fullmatch(path.name)
+        if match:
+            fold, extension = match.groups()
+            kinds = {"csv": "per-image evaluation predictions", "json": "fold evaluation summary"}
+            return "d29_evaluation", fold, kinds[extension]
+
     stem = path.stem
     match = FOLD_RE.search(stem)
     if match:
@@ -155,14 +180,16 @@ def run_for(path: Path, known_runs: list[str]) -> tuple[str, str, str]:
 
 
 def category(run: str) -> str:
+    if run == "d29_evaluation":
+        return "ConvNeXt"
     if run in {"segmentation_provenance", "phase2_verification"}:
         return "Provenance and verification"
     if run in {
         "small_unet_seed123", "automatic_roi_reference_vs_predicted",
         "largest_component_roi", "roi_retention_audit",
         "roi_geometry_diagnostic", "mask_component_audit",
-        "segmentation_documentation",
-    }:
+        "segmentation_documentation", "d29_roi_export_v1",
+    } or D29_PAIR_RE.fullmatch(run):
         return "Segmentation and automatic ROI"
     low = run.lower()
     if "convnext" in low and "panderm" in low or "ensemble" in low or low.startswith("oof_"):
@@ -297,6 +324,10 @@ def main() -> None:
         "[Phase 2 verification](segmentation/phase2_verification/README.md), and "
         "[diagnostic source and numerical evidence](../roi_diagnostics/). "
         "Private verification bundles stay local and are not indexed.",
+        "",
+        "D29 pairwise segmentation group names encode the two excluded outer folds. "
+        "The Folds column is blank for these groups and lists outer evaluation folds "
+        "for the D29 classifier evaluation.",
         "",
         "## Browse by model family",
         "",

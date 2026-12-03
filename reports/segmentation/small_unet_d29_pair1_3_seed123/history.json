@@ -1,0 +1,90 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 0.5846244326043822,
+    "n_images": 1024,
+    "mean_dice": 0.8217599913532467,
+    "mean_iou": 0.7279175238013522,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.35612965835180543,
+    "n_images": 1024,
+    "mean_dice": 0.8667296580238144,
+    "mean_iou": 0.7915999218862453,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 3,
+    "train_loss": 0.31841736486203914,
+    "n_images": 1024,
+    "mean_dice": 0.8156795501236047,
+    "mean_iou": 0.7263093287365336,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 4,
+    "train_loss": 0.2932916180322376,
+    "n_images": 1024,
+    "mean_dice": 0.8760766047707875,
+    "mean_iou": 0.8052304566645034,
+    "empty_predictions": 1
+  },
+  {
+    "epoch": 5,
+    "train_loss": 0.27792582457401394,
+    "n_images": 1024,
+    "mean_dice": 0.8904012325874646,
+    "mean_iou": 0.8264539587962645,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 6,
+    "train_loss": 0.2728461420426094,
+    "n_images": 1024,
+    "mean_dice": 0.8924390645479434,
+    "mean_iou": 0.8313651284079242,
+    "empty_predictions": 2
+  },
+  {
+    "epoch": 7,
+    "train_loss": 0.26586955810143664,
+    "n_images": 1024,
+    "mean_dice": 0.8948248099623015,
+    "mean_iou": 0.831246507466858,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 8,
+    "train_loss": 0.2547663016603828,
+    "n_images": 1024,
+    "mean_dice": 0.8913855366845382,
+    "mean_iou": 0.8285100200282614,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 9,
+    "train_loss": 0.2544041256427823,
+    "n_images": 1024,
+    "mean_dice": 0.8926751554904513,
+    "mean_iou": 0.8312592696840966,
+    "empty_predictions": 0
+  },
+  {
+    "epoch": 10,
+    "train_loss": 0.24515374463835207,
+    "n_images": 1024,
+    "mean_dice": 0.893585489304769,
+    "mean_iou": 0.8324796888548462,
+    "empty_predictions": 1
+  },
+  {
+    "epoch": 11,
+    "train_loss": 0.24105270536770718,
+    "n_images": 1024,
+    "mean_dice": 0.8774594828282716,
+    "mean_iou": 0.809504676844881,
+    "empty_predictions": 0
+  }
+]

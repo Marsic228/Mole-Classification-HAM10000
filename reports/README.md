@@ -1,6 +1,6 @@
 # Research Report Index
 
-Automatically indexed **2,622 Git-tracked report artifacts** across **71 experiment/report groups**.
+Automatically indexed **2,674 Git-tracked report artifacts** across **84 experiment/report groups**.
 
 **The files are still stored at their original paths.** This index does not rename, move, or delete them. The [CSV manifest](MANIFEST.csv) lists every file and can be filtered by experiment, fold, or report type.
 
@@ -10,15 +10,17 @@ Important: reported metrics use different validation protocols. Do not compare f
 
 **Segmentation evidence:** [guide](segmentation/README.md), [Phase 2 verification](segmentation/phase2_verification/README.md), and [diagnostic source and numerical evidence](../roi_diagnostics/). Private verification bundles stay local and are not indexed.
 
+D29 pairwise segmentation group names encode the two excluded outer folds. The Folds column is blank for these groups and lists outer evaluation folds for the D29 classifier evaluation.
+
 ## Browse by model family
 
-- [ConvNeXt](#convnext) — 34 groups
+- [ConvNeXt](#convnext) — 36 groups
 - [PanDerm](#panderm) — 3 groups
 - [Ensembles and OOF](#ensembles-and-oof) — 2 groups
 - [ResNet](#resnet) — 11 groups
 - [EfficientNet](#efficientnet) — 2 groups
 - [MobileNet](#mobilenet) — 1 groups
-- [Segmentation and automatic ROI](#segmentation-and-automatic-roi) — 7 groups
+- [Segmentation and automatic ROI](#segmentation-and-automatic-roi) — 18 groups
 - [Provenance and verification](#provenance-and-verification) — 2 groups
 - [Other](#other) — 9 groups
 
@@ -51,6 +53,7 @@ Important: reported metrics use different validation protocols. Do not compare f
 | `convnext_tiny_finetune_v8_mixup` | 58 | 1, 2, 3, 4, 5 | 0.7012 ± 0.0269 | [convnext_tiny_finetune_v8_mixup_fold1_best_summary.json](convnext_tiny_finetune_v8_mixup_fold1_best_summary.json) · [convnext_tiny_finetune_v8_mixup_fold1_training_history.json](convnext_tiny_finetune_v8_mixup_fold1_training_history.json) |
 | `convnext_tiny_finetune_v9_full_unfreeze` | 70 | 1, 2, 3, 4, 5 | 0.7049 ± 0.0197 | [CV summary](convnext_tiny_finetune_v9_full_unfreeze_cv_summary.json) · [CV summary](convnext_tiny_finetune_v9_full_unfreeze_per_class_cv_summary.json) |
 | `convnext_tiny_natural_balsoftmax_seed123` | 90 | 1, 2, 3, 4, 5 | 0.7295 ± 0.0175 | [convnext_tiny_natural_balsoftmax_seed123_fold1_best_summary.json](convnext_tiny_natural_balsoftmax_seed123_fold1_best_summary.json) · [convnext_tiny_natural_balsoftmax_seed123_fold1_training_history.json](convnext_tiny_natural_balsoftmax_seed123_fold1_training_history.json) |
+| `convnext_tiny_natural_ce_predicted_roi_d29_seed123` | 10 | 1, 2, 3, 4, 5 | 0.7385 ± 0.0194 | [convnext_tiny_natural_ce_predicted_roi_d29_seed123_fold1_best_summary.json](convnext_tiny_natural_ce_predicted_roi_d29_seed123_fold1_best_summary.json) · [convnext_tiny_natural_ce_predicted_roi_d29_seed123_fold1_training_history.json](convnext_tiny_natural_ce_predicted_roi_d29_seed123_fold1_training_history.json) |
 | `convnext_tiny_natural_ce_roi_margin15_seed123` | 78 | 1, 2, 3, 4, 5 | 0.7512 ± 0.0174 | [convnext_tiny_natural_ce_roi_margin15_seed123_fold1_best_summary.json](convnext_tiny_natural_ce_roi_margin15_seed123_fold1_best_summary.json) · [convnext_tiny_natural_ce_roi_margin15_seed123_fold1_training_history.json](convnext_tiny_natural_ce_roi_margin15_seed123_fold1_training_history.json) |
 | `convnext_tiny_natural_ce_seed123` | 80 | 1, 2, 3, 4, 5 | 0.7386 ± 0.0178 | [convnext_tiny_natural_ce_seed123_fold1_best_summary.json](convnext_tiny_natural_ce_seed123_fold1_best_summary.json) · [convnext_tiny_natural_ce_seed123_fold1_training_history.json](convnext_tiny_natural_ce_seed123_fold1_training_history.json) |
 | `convnext_tiny_natural_ldam_m05_s30_seed123` | 78 | 1, 2, 3, 4, 5 | 0.7308 ± 0.0202 | [convnext_tiny_natural_ldam_m05_s30_seed123_fold1_best_summary.json](convnext_tiny_natural_ldam_m05_s30_seed123_fold1_best_summary.json) · [convnext_tiny_natural_ldam_m05_s30_seed123_fold1_training_history.json](convnext_tiny_natural_ldam_m05_s30_seed123_fold1_training_history.json) |
@@ -60,6 +63,7 @@ Important: reported metrics use different validation protocols. Do not compare f
 | `convnext_tiny_roi_scaled_ce_s30_seed123` | 76 | 1, 2, 3, 4, 5 | 0.7376 ± 0.0253 | [convnext_tiny_roi_scaled_ce_s30_seed123_fold1_best_summary.json](convnext_tiny_roi_scaled_ce_s30_seed123_fold1_best_summary.json) · [convnext_tiny_roi_scaled_ce_s30_seed123_fold1_training_history.json](convnext_tiny_roi_scaled_ce_s30_seed123_fold1_training_history.json) |
 | `convnext_tiny_v4_tta_flip` | 7 | 1, 2, 3, 4, 5 | — | [CV summary](convnext_tiny_v4_tta_flip_per_class_cv_summary.json) · [convnext_tiny_v4_tta_flip_summary.json](convnext_tiny_v4_tta_flip_summary.json) |
 | `convnext_tiny_v4_tta_flip_rot90` | 5 | 1, 2, 3, 4, 5 | — | [convnext_tiny_v4_tta_flip_rot90_fold1_evaluation.json](convnext_tiny_v4_tta_flip_rot90_fold1_evaluation.json) · [convnext_tiny_v4_tta_flip_rot90_fold2_evaluation.json](convnext_tiny_v4_tta_flip_rot90_fold2_evaluation.json) |
+| `d29_evaluation` | 11 | 1, 2, 3, 4, 5 | — | [summary.json](d29_evaluation/summary.json) · [fold1.csv](d29_evaluation/fold1.csv) |
 
 ## PanDerm
 
@@ -110,11 +114,22 @@ Important: reported metrics use different validation protocols. Do not compare f
 | Run / report group | Files | Folds | Best-checkpoint macro F1 (5 folds) | Starting points |
 |---|---:|---:|---:|---|
 | `automatic_roi_reference_vs_predicted` | 6 | 1, 2, 3, 4, 5 | — | [automatic_roi_5fold_summary.json](segmentation/automatic_roi_5fold_summary.json) · [classifier_predicted_vs_reference_fold1.csv](segmentation/small_unet_fold1_seed123/classifier_predicted_vs_reference_fold1.csv) |
+| `d29_roi_export_v1` | 1 | — | — | [manifest.csv](segmentation/d29_roi_export_v1/manifest.csv) |
 | `largest_component_roi` | 11 | 1, 2, 3, 4, 5 | — | [largest_component_roi_5fold_summary.json](segmentation/largest_component_roi_5fold_summary.json) · [largest_component_roi_comparison_fold1_summary.json](segmentation/small_unet_fold1_seed123/largest_component_roi_comparison_fold1_summary.json) |
 | `mask_component_audit` | 2 | 5 | — | [mask_component_audit_fold5_summary.json](segmentation/small_unet_fold5_seed123/mask_component_audit_fold5_summary.json) · [mask_component_audit_fold5.csv](segmentation/small_unet_fold5_seed123/mask_component_audit_fold5.csv) |
 | `roi_geometry_diagnostic` | 4 | 5 | — | [roi_geometry_diagnostic_fold5_summary.json](segmentation/small_unet_fold5_seed123/roi_geometry_diagnostic_fold5_summary.json) · [fold5_regressions_ranked_by_geometry.csv](segmentation/fold5_regressions_ranked_by_geometry.csv) |
 | `roi_retention_audit` | 2 | 1 | — | [roi_retention_audit.csv](segmentation/small_unet_fold1_seed123/roi_retention_audit.csv) · [roi_retention_audit_original_resolution.csv](segmentation/small_unet_fold1_seed123/roi_retention_audit_original_resolution.csv) |
 | `segmentation_documentation` | 1 | — | — | [README.md](segmentation/README.md) |
+| `small_unet_d29_pair1_2_seed123` | 3 | — | — | [run_summary.json](segmentation/small_unet_d29_pair1_2_seed123/run_summary.json) · [best_validation_per_image.csv](segmentation/small_unet_d29_pair1_2_seed123/best_validation_per_image.csv) |
+| `small_unet_d29_pair1_3_seed123` | 3 | — | — | [run_summary.json](segmentation/small_unet_d29_pair1_3_seed123/run_summary.json) · [best_validation_per_image.csv](segmentation/small_unet_d29_pair1_3_seed123/best_validation_per_image.csv) |
+| `small_unet_d29_pair1_4_seed123` | 3 | — | — | [run_summary.json](segmentation/small_unet_d29_pair1_4_seed123/run_summary.json) · [best_validation_per_image.csv](segmentation/small_unet_d29_pair1_4_seed123/best_validation_per_image.csv) |
+| `small_unet_d29_pair1_5_seed123` | 3 | — | — | [run_summary.json](segmentation/small_unet_d29_pair1_5_seed123/run_summary.json) · [best_validation_per_image.csv](segmentation/small_unet_d29_pair1_5_seed123/best_validation_per_image.csv) |
+| `small_unet_d29_pair2_3_seed123` | 3 | — | — | [run_summary.json](segmentation/small_unet_d29_pair2_3_seed123/run_summary.json) · [best_validation_per_image.csv](segmentation/small_unet_d29_pair2_3_seed123/best_validation_per_image.csv) |
+| `small_unet_d29_pair2_4_seed123` | 3 | — | — | [run_summary.json](segmentation/small_unet_d29_pair2_4_seed123/run_summary.json) · [best_validation_per_image.csv](segmentation/small_unet_d29_pair2_4_seed123/best_validation_per_image.csv) |
+| `small_unet_d29_pair2_5_seed123` | 3 | — | — | [run_summary.json](segmentation/small_unet_d29_pair2_5_seed123/run_summary.json) · [best_validation_per_image.csv](segmentation/small_unet_d29_pair2_5_seed123/best_validation_per_image.csv) |
+| `small_unet_d29_pair3_4_seed123` | 3 | — | — | [run_summary.json](segmentation/small_unet_d29_pair3_4_seed123/run_summary.json) · [best_validation_per_image.csv](segmentation/small_unet_d29_pair3_4_seed123/best_validation_per_image.csv) |
+| `small_unet_d29_pair3_5_seed123` | 3 | — | — | [run_summary.json](segmentation/small_unet_d29_pair3_5_seed123/run_summary.json) · [best_validation_per_image.csv](segmentation/small_unet_d29_pair3_5_seed123/best_validation_per_image.csv) |
+| `small_unet_d29_pair4_5_seed123` | 3 | — | — | [run_summary.json](segmentation/small_unet_d29_pair4_5_seed123/run_summary.json) · [best_validation_per_image.csv](segmentation/small_unet_d29_pair4_5_seed123/best_validation_per_image.csv) |
 | `small_unet_seed123` | 10 | 1, 2, 3, 4, 5 | — | [best_validation_per_image.csv](segmentation/small_unet_fold1_seed123/best_validation_per_image.csv) · [best_validation_per_image.csv](segmentation/small_unet_fold2_seed123/best_validation_per_image.csv) |
 
 ## Provenance and verification

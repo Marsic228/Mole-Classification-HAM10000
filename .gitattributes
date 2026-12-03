@@ -1,4 +1,5 @@
 /splits/ham10000_dev_cv_v1.csv -text
+/splits/d29_pairwise_seed123.csv -text
 /reports/segmentation/** -text
 /roi_diagnostics/* -text
 /experiments/segmentation/*.py -text

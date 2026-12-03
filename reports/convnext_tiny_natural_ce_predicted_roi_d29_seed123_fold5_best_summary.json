@@ -1,0 +1,21 @@
+{
+  "fold": 5,
+  "train_seed": 123,
+  "ema_decay": 0.999,
+  "warmup_start_factor": 0.1,
+  "warmup_epochs": 1,
+  "best_epoch": 7,
+  "best_macro_f1": 0.7249018148522294,
+  "best_pred_epoch": 7,
+  "best_pred_macro_f1": 0.7317761957574375,
+  "provenance": {
+    "experiment": "D29",
+    "fold": 5,
+    "canonical_sha256": "a55ff247594caa882a0cd3c45daabaa056fa864bdba850bfb172b6a3b0a67248",
+    "pairwise_sha256": "0721e87bd9559bf22fbbfcb401afb7e403da33638578f2052f0c5bb6c67ca00e",
+    "roi_manifest_sha256": "71f81617c7826c55f43cfae84d6381cb9ab7b12d8277558918061144cd948586",
+    "preflight": false,
+    "primary_selection": "reference_roi",
+    "secondary_selection": "predicted_roi"
+  }
+}
