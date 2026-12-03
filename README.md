@@ -12,7 +12,7 @@ Diploma research project for seven-class classification of dermatoscopic skin-le
 - **Primary metric:** macro F1. Also report accuracy, per-class precision/recall/F1, confusion matrices and fold variability.
 - **Test policy:** the old exposed test split is historical evidence only; do not use it to select models or claim independent final validation.
 
-### Development results (D28 closeout: 30 November 2026)
+### Development results (D29 closeout: 3 December 2026)
 
 | System | Metric type | Macro F1 | Accuracy |
 |---|---|---:|---:|
@@ -28,6 +28,8 @@ Diploma research project for seven-class classification of dermatoscopic skin-le
 
 **Mean fold F1 and pooled out-of-fold (OOF) F1 are different measures.** The ensemble is a promising development result, **not external or clinical validation**. The natural-sampling loss comparisons are complete: ordinary CE achieved mean macro F1 **0.7386 ± 0.0178**, Balanced Softmax **0.7295 ± 0.0175**, and LDAM **0.7308 ± 0.0202**. Both class-aware losses were rejected as replacements for CE under their tested configurations. The local paired CE/LDAM evaluation passed **10/10 selected-checkpoint inference replay checks**; this does not establish retraining reproducibility or external validity.
 
+D29 predicted-ROI training is complete and published. D22/D23 remain the fixed-margin, ordinary-CE references for Stage 3. See the [D29 results](#stage-3--predicted-roi-training-with-pairwise-exclusion-d29).
+
 ## Approved seven-stage research roadmap (15 October 2026)
 
 The following is the agreed **execution order**, not a claim that later methods have been tested. Collect comparable evidence throughout; perform the systematic synthesis at Stage 5.
@@ -36,13 +38,13 @@ The following is the agreed **execution order**, not a claim that later methods 
 |---|---|---|
 | **1. Reproducibility audit** | Freeze folds, environments, model/preprocessing details and evaluation | **Checkpoint-replay milestone reached:** 15/15 saved fold checkpoints reproduced metrics within the declared 0.003 tolerance. End-to-end retraining, a clean-machine rebuild and external validation remain unverified. |
 | **2. Long-tail methods** | Natural CE, Balanced Softmax, LDAM | **Initial comparisons complete.** CE remains the control. Balanced Softmax and LDAM were rejected as replacements under their tested configurations. See D19–D21 in the experiment history. |
-| **3. ROI / segmentation** | Test lesion-centered preprocessing | **Reference and automatic ROI evaluated (D22–D28):** SmallUNet Dice 0.913393 ± 0.003422; D23 predicted ROI macro F1 0.742623 ± 0.027058 versus reference ROI 0.751194 ± 0.017390. LCC filtering, D26 training-margin jitter and D28 Scaled CE/LDAM replacements rejected under their tested protocols. D27 confirms geometry sensitivity. D29 requires a separate leakage-safe feasibility review; D30 and conditional D31 precede optional mixed ROI and subsequent supervised contrastive learning. Inference cost, calibration and external validation remain unresolved. |
+| **3. ROI / segmentation** | Test lesion-centered preprocessing | **Reference and automatic ROI evaluated (D22–D29):** SmallUNet Dice 0.913393 ± 0.003422; D23 predicted ROI macro F1 0.742623 ± 0.027058 versus reference ROI 0.751194 ± 0.017390. LCC filtering, D26 training-margin jitter and D28 Scaled CE/LDAM replacements were rejected under their tested protocols. D27 confirms geometry sensitivity. D29 did not improve mean macro F1 on matched development inputs. Retain D22/D23 and assess D30 feasibility next. Inference cost, calibration and external validation remain unresolved. |
 | **4. Supervised Contrastive Learning** | Test improvements in learned representations | **Planned.** Account for positive pairs and RTX 2060 6-GB / batch-8 limits. |
 | **5. Systematic experiment analysis** | Compare comparable experiments, errors and complementarity | **Planned synthesis.** Gather per-fold, per-class and matched-ID OOF evidence throughout earlier stages; do the comprehensive analysis before final selection. Do not mix pooled OOF macro F1 with five-fold means. |
 | **6. Final ensemble selection** | Choose a defensible standalone or ensemble model | **Planned.** ConvNeXt v17 + PanDerm partial4, 50/50, has development-only pooled matched OOF macro F1 **0.7621**; it is a candidate, not an independently validated final model. Consider error diversity, minority classes and inference cost. |
 | **7. Independent evaluation and application** | Assess generalization and build a research prototype | **Planned.** Seek non-overlapping external data, study domain shift, calibration and unsupported/OOD inputs. No clinical diagnosis claim. |
 
-**Current decision (D28 closeout, 30 November 2026):** reject Scaled CE and ROI LDAM as replacements for ordinary CE under the tested protocol. Retain the original predicted-mask preprocessing and the earlier LCC and training-margin-jitter rejections. LDAM's reduced artificial-geometry flip rate relative to Scaled CE is exploratory; its comparison with ordinary CE does not establish superior robustness. D22, historical v17 and the ensemble retain their existing development-only status. Next: D29 predicted-mask ROI + natural sampling/ordinary CE, subject to a separate leakage-safe feasibility review; D30 reference-mask ROI + original WRS/Focal; D31 predicted ROI + WRS/Focal conditional; mixed ROI optional; subsequently supervised contrastive learning. This closeout implements none of those experiments. See [D28](docs/research/Diploma_Experiment_History.md#d28-roi-loss-scaling-and-class-dependent-margins--verified--rejected-as-ce-replacements).
+**Next research action:** assess D30 feasibility by reviewing a matched full-image control and reference-mask ROI protocol using the original weighted random sampling (WRS) and focal loss recipe. This is a read-only assessment. D31 (predicted ROI with WRS and focal loss) and mixed-ROI training remain conditional. Supervised contrastive learning follows the Stage 3 work.
 
 ## Stage 3 — Mask-assisted ROI feasibility (24 October 2026)
 
@@ -121,6 +123,20 @@ On identical common geometry support (4,205 images, 25,230 perturbations/model),
 
 Reproduce verification and aggregation without inference: `python -B -m evaluation.aggregate_roi_loss` (existing outputs are protected; use `--output reports/roi_loss/<new-name>.json` for a rerun). [Aggregate metrics, coverage, methods and intervals](reports/roi_loss/d28_aggregate.json); [verification and exact publication candidates](reports/roi_loss/D28_PUBLICATION.md).
 
+## Stage 3 — Predicted ROI training with pairwise exclusion (D29)
+
+D29 trained ConvNeXt-Tiny on predicted-mask crops using natural sampling, ordinary cross-entropy and the fixed 15% crop margin. To prevent leakage, each of **ten SmallUNet models** excluded one unordered pair of outer folds from both fitting and checkpoint selection. The segmenter for pair `a, b` generated crops for classifier training fold `b` when the classifier held out fold `a`, and vice versa. This kept both the classifier's held-out lesions and the cropped lesions out of segmenter fitting and selection. The models generated **34,120 training crops**, four per development image across the five classifier runs.
+
+| Evaluation inputs and checkpoint selection | D22/D23 fold-mean macro F1 ± sample SD | D29 fold-mean macro F1 ± sample SD | D29 pooled OOF macro F1 |
+|---|---:|---:|---:|
+| Reference ROI, primary reference-selected checkpoint | 0.751194 ± 0.017390 | 0.738474 ± 0.019375 | 0.739563 |
+| Predicted ROI, primary reference-selected checkpoint | 0.742623 ± 0.027058 | 0.740083 ± 0.018663 | 0.741433 |
+| Predicted ROI, secondary predicted-selected checkpoint | 0.742623 ± 0.027058 | 0.741451 ± 0.021352 | 0.742983 |
+
+**Decision:** retain D22/D23 as the fixed-margin, ordinary-CE references. On predicted inputs, pooled melanoma F1 rose from **0.608026 to 0.619202** with primary D29 selection, while `akiec` and `bcc` F1 declined. Both D29 checkpoint selections used the same training runs and development folds. The historical predicted validation crops came from segmenters selected on the corresponding outer fold, and crop byte identity remains unconfirmed. The comparisons are descriptive. Independent end-to-end validation, calibration and inference cost remain open.
+
+[Experiment history](docs/research/Diploma_Experiment_History.md#d29-predicted-roi-training-with-pairwise-exclusion--local-evidence-verified--not-adopted) · [Evaluation summary](reports/d29_evaluation/summary.json) · [Per-fold predictions and metrics](reports/d29_evaluation/) · [Training-crop manifest](reports/segmentation/d29_roi_export_v1/manifest.csv).
+
 ## Project structure
 
 Python source code is organized into packages. Run module commands from the repository root.
@@ -167,6 +183,8 @@ Historical scripts are retained for research traceability. Some require their or
 - [`AGENTS.md`](AGENTS.md) — working instructions for Codex, including privacy and publication safeguards.
 - [`scripts/prepublish_check.py`](scripts/prepublish_check.py) — read-only inspection of **staged** Git text blobs before a commit. Detects common sensitive-data patterns and blocks unsupported artifacts; it is not a guarantee that all secrets are absent.
 - [`tests/test_report_path_privacy.py`](tests/test_report_path_privacy.py) — regression tests for repository-relative paths in generated reports and detection of escaped private paths in JSON.
+- [`tests/test_prepublish_oversized.py`](tests/test_prepublish_oversized.py) — regression tests for the two reviewed D29 large CSVs. The gate checks their exact paths, sizes and SHA-256 fingerprints and scans their complete contents.
+- [`evaluation/build_reports_index.py`](evaluation/build_reports_index.py) and [`tests/test_build_reports_index.py`](tests/test_build_reports_index.py) — report index generation and regression tests for D29 grouping and historical classifications.
 
 Run these checks from the repository root before publishing changes:
 
@@ -177,7 +195,7 @@ python -B scripts/prepublish_check.py
 git diff --cached --check
 ```
 
-The prepublication scan checks the Git index, **not** unstaged working-tree changes. Keep local datasets, backups, virtual environments, and credentials outside committed artifacts.
+The prepublication scan reads staged Git blobs. Check frozen CSV fingerprints from those blobs to preserve exact bytes through Git's line-ending handling. If the set of tracked report artifacts changes, stage only the approved report paths, run `python -B -m evaluation.build_reports_index`, and review the generated paths, counts and links before staging the indexes. Keep datasets, masks, crops, checkpoints, private verification bundles, backups, virtual environments and credentials outside committed artifacts.
 
 ## Installation (Windows / PowerShell)
 
@@ -302,6 +320,9 @@ The intended application is a **research prototype**, not a medical diagnostic d
 - `experiments/convnext/convnext_tiny_cv_train_roi_robust.py` and `core/cross_validation_dataset.py::RandomMarginROIDataset` — completed D26 fixed15 versus jitter10to20 training source.
 - `evaluation/compare_roi_margin_robust.py` — D26 paired reference/predicted ROI evaluation; requires `--fold 1..5`.
 - `evaluation/visual_inspect_roi_margin_fold1.py` — local-only inspection sheets; generated PNGs are excluded from publication.
+- [`core/d29_splits.py`](core/d29_splits.py) and [the frozen D29 pairwise split](splits/d29_pairwise_seed123.csv) — pairwise lesion-safe segmentation assignments.
+- [`experiments/segmentation/train.py`](experiments/segmentation/train.py) and [`evaluation/export_d29_training_roi.py`](evaluation/export_d29_training_roi.py) — pairwise SmallUNet training and provenance-checked training-crop export.
+- [`experiments/convnext/convnext_tiny_cv_train_roi_d29.py`](experiments/convnext/convnext_tiny_cv_train_roi_d29.py) and [`evaluation/evaluate_d29.py`](evaluation/evaluate_d29.py) — D29 classifier training and matched-fold evaluation.
 - `core/canonical_cv.py` and `splits/` — frozen lesion-safe folds for new experiments.
 - `experiments/panderm/` and `experiments/metadata/` — model research scripts.
 - `evaluation/` — independent evaluation, OOF aggregation and CV audit.
